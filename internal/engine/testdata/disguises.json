@@ -1,0 +1,188 @@
+[
+ {
+  "name": "json, no content type",
+  "headers": {},
+  "body64": "eyJjb21wb25lbnRzIjogW3sidXBkYXRlcyI6IHsiYSI6IFtbIngiXSwgeyJzIjogImNsY3RuIiwgImNsYXNzIjogIlgifV19fV19",
+  "rule": "livewire"
+ },
+ {
+  "name": "json as text/plain",
+  "headers": {
+   "Content-Type": "text/plain"
+  },
+  "body64": "eyJjb21wb25lbnRzIjogW3sidXBkYXRlcyI6IHsiYSI6IFtbIngiXSwgeyJzIjogImNsY3RuIiwgImNsYXNzIjogIlgifV19fV19",
+  "rule": "livewire"
+ },
+ {
+  "name": "json, uppercase type",
+  "headers": {
+   "Content-Type": "APPLICATION/JSON"
+  },
+  "body64": "eyJjb21wb25lbnRzIjogW3sidXBkYXRlcyI6IHsiYSI6IFtbIngiXSwgeyJzIjogImNsY3RuIiwgImNsYXNzIjogIlgifV19fV19",
+  "rule": "livewire"
+ },
+ {
+  "name": "json, type in 2nd param",
+  "headers": {
+   "Content-Type": "text/plain; x=application/json"
+  },
+  "body64": "eyJjb21wb25lbnRzIjogW3sidXBkYXRlcyI6IHsiYSI6IFtbIngiXSwgeyJzIjogImNsY3RuIiwgImNsYXNzIjogIlgifV19fV19",
+  "rule": "livewire"
+ },
+ {
+  "name": "json utf-16",
+  "headers": {
+   "Content-Type": "application/json; charset=utf-16"
+  },
+  "body64": "//57ACIAYwBvAG0AcABvAG4AZQBuAHQAcwAiADoAIABbAHsAIgB1AHAAZABhAHQAZQBzACIAOgAgAHsAIgBhACIAOgAgAFsAWwAiAHgAIgBdACwAIAB7ACIAcwAiADoAIAAiAGMAbABjAHQAbgAiACwAIAAiAGMAbABhAHMAcwAiADoAIAAiAFgAIgB9AF0AfQB9AF0AfQA=",
+  "rule": "livewire"
+ },
+ {
+  "name": "json with BOM",
+  "headers": {
+   "Content-Type": "application/json"
+  },
+  "body64": "77u/eyJjb21wb25lbnRzIjogW3sidXBkYXRlcyI6IHsiYSI6IFtbIngiXSwgeyJzIjogImNsY3RuIiwgImNsYXNzIjogIlgifV19fV19",
+  "rule": "livewire"
+ },
+ {
+  "name": "json gzip",
+  "headers": {
+   "Content-Type": "application/json",
+   "Content-Encoding": "gzip"
+  },
+  "body64": "H4sIAAAAAAAC/6tWSs7PLcjPS80rKVayUoiuViotSEksSQVxqpUSQULRShVKsTpAHkhMKTknuSRPSQfESCwGi0Qo1cbWAhEAlyhioEsAAAA=",
+  "rule": "livewire"
+ },
+ {
+  "name": "broken json tail",
+  "headers": {
+   "Content-Type": "application/json"
+  },
+  "body64": "eyJjb21wb25lbnRzIjogW3sidXBkYXRlcyI6IHsiYSI6IFtbIngiXSwgeyJzIjogImNsY3RuIiwgImNsYXNzIjogIlgifV19fV19fX0=",
+  "rule": "livewire"
+ },
+ {
+  "name": "duplicate keys",
+  "headers": {
+   "Content-Type": "application/json"
+  },
+  "body64": "eyJjb21wb25lbnRzIjpbXSwiY29tcG9uZW50cyI6IFt7InVwZGF0ZXMiOiB7ImEiOiBbWyJ4Il0sIHsicyI6ICJjbGN0biIsICJjbGFzcyI6ICJYIn1dfX1dfQ==",
+  "rule": "livewire"
+ },
+ {
+  "name": "form, uppercase type",
+  "headers": {
+   "Content-Type": "Application/X-WWW-Form-Urlencoded"
+  },
+  "body64": "Y29tcG9uZW50c1swXVt1cGRhdGVzXVthXVsxXVtzXT1jbGN0bg==",
+  "rule": "livewire"
+ },
+ {
+  "name": "form ; charset",
+  "headers": {
+   "Content-Type": "application/x-www-form-urlencoded; charset=utf-7"
+  },
+  "body64": "Y29tcG9uZW50c1swXVt1cGRhdGVzXVthXVsxXVtzXT1jbGN0bg==",
+  "rule": "livewire"
+ },
+ {
+  "name": "form spaces in key",
+  "headers": {
+   "Content-Type": "application/x-www-form-urlencoded"
+  },
+  "body64": "K2NvbXBvbmVudHNbMF1bdXBkYXRlc11bYV1bMV1bc109Y2xjdG4=",
+  "rule": "livewire"
+ },
+ {
+  "name": "multipart",
+  "headers": {
+   "Content-Type": "multipart/form-data; boundary=B"
+  },
+  "body64": "LS1CDQpDb250ZW50LURpc3Bvc2l0aW9uOiBmb3JtLWRhdGE7IG5hbWU9ImNvbXBvbmVudHNbMF1bdXBkYXRlc11bYV1bMV1bc10iDQoNCmNsY3RuDQotLUItLQ0K",
+  "rule": "livewire"
+ },
+ {
+  "name": "multipart quoted boundary",
+  "headers": {
+   "Content-Type": "multipart/form-data; boundary=\"B b\""
+  },
+  "body64": "LS1CIGINCkNvbnRlbnQtRGlzcG9zaXRpb246IGZvcm0tZGF0YTsgbmFtZT0iY29tcG9uZW50c1swXVt1cGRhdGVzXVthXVsxXVtzXSINCg0KY2xjdG4NCi0tQiBiLS0NCg==",
+  "rule": "livewire"
+ },
+ {
+  "name": "multipart two boundaries",
+  "headers": {
+   "Content-Type": "multipart/form-data; boundary=B; boundary=C"
+  },
+  "body64": "LS1CDQpDb250ZW50LURpc3Bvc2l0aW9uOiBmb3JtLWRhdGE7IG5hbWU9ImNvbXBvbmVudHNbMF1bdXBkYXRlc11bYV1bMV1bc10iDQoNCmNsY3RuDQotLUItLQ0K",
+  "rule": "livewire"
+ },
+ {
+  "name": "multipart two boundaries, 2nd real",
+  "headers": {
+   "Content-Type": "multipart/form-data; boundary=B; boundary=C"
+  },
+  "body64": "LS1DDQpDb250ZW50LURpc3Bvc2l0aW9uOiBmb3JtLWRhdGE7IG5hbWU9ImNvbXBvbmVudHNbMF1bdXBkYXRlc11bYV1bMV1bc10iDQoNCmNsY3RuDQotLUMtLQ0K",
+  "rule": "livewire"
+ },
+ {
+  "name": "multipart unquoted name",
+  "headers": {
+   "Content-Type": "multipart/form-data; boundary=B"
+  },
+  "body64": "LS1CDQpDb250ZW50LURpc3Bvc2l0aW9uOiBmb3JtLWRhdGE7IG5hbWU9Y29tcG9uZW50c1swXVt1cGRhdGVzXVthXVsxXVtzXQ0KDQpjbGN0bg0KLS1CLS0NCg==",
+  "rule": "livewire"
+ },
+ {
+  "name": "multipart single quotes",
+  "headers": {
+   "Content-Type": "multipart/form-data; boundary=B"
+  },
+  "body64": "LS1CDQpDb250ZW50LURpc3Bvc2l0aW9uOiBmb3JtLWRhdGE7IG5hbWU9J2NvbXBvbmVudHNbMF1bdXBkYXRlc11bYV1bMV1bc10nDQoNCmNsY3RuDQotLUItLQ0K",
+  "rule": "livewire"
+ },
+ {
+  "name": "multipart LF only",
+  "headers": {
+   "Content-Type": "multipart/form-data; boundary=B"
+  },
+  "body64": "LS1CCkNvbnRlbnQtRGlzcG9zaXRpb246IGZvcm0tZGF0YTsgbmFtZT0iY29tcG9uZW50c1swXVt1cGRhdGVzXVthXVsxXVtzXSIKCmNsY3RuCi0tQi0tCg==",
+  "rule": "livewire"
+ },
+ {
+  "name": "multipart utf-16 charset",
+  "headers": {
+   "Content-Type": "multipart/form-data; boundary=B"
+  },
+  "body64": "LS1CDQpDb250ZW50LURpc3Bvc2l0aW9uOiBmb3JtLWRhdGE7IG5hbWU9ImNvbXBvbmVudHNbMF1bdXBkYXRlc11bYV1bMV1bc10iDQpDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9dXRmLTE2bGUNCg0KYwBsAGMAdABuAA0KLS1CLS0NCg==",
+  "rule": "livewire"
+ },
+ {
+  "name": "react flight",
+  "headers": {
+   "Content-Type": "multipart/form-data; boundary=B",
+   "Next-Action": "x"
+  },
+  "body64": "LS1CDQpDb250ZW50LURpc3Bvc2l0aW9uOiBmb3JtLWRhdGE7IG5hbWU9IjAiDQoNCnsidGhlbiI6IiQxOl9fcHJvdG9fXzp0aGVuIn0NCi0tQi0tDQo=",
+  "rule": "react-flight"
+ },
+ {
+  "name": "react flight utf-16 part",
+  "headers": {
+   "Content-Type": "multipart/form-data; boundary=B",
+   "Next-Action": "x"
+  },
+  "body64": "LS1CDQpDb250ZW50LURpc3Bvc2l0aW9uOiBmb3JtLWRhdGE7IG5hbWU9IjAiDQpDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9dXRmLTE2bGUNCg0KewAiAHQAaABlAG4AIgA6ACIAJAAxADoAXwBfAHAAcgBvAHQAbwBfAF8AOgB0AGgAZQBuACIAfQANCi0tQi0tDQo=",
+  "rule": "react-flight"
+ },
+ {
+  "name": "react flight, \\u escape",
+  "headers": {
+   "Content-Type": "multipart/form-data; boundary=B",
+   "Next-Action": "x"
+  },
+  "body64": "LS1CDQpDb250ZW50LURpc3Bvc2l0aW9uOiBmb3JtLWRhdGE7IG5hbWU9IjAiDQoNCnsidGhlbiI6IiQxOlx1MDA1Zl9wcm90b19fOnRoZW4ifQ0KLS1CLS0NCg==",
+  "rule": "react-flight"
+ }
+]

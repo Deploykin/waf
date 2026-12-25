@@ -1,0 +1,83 @@
+{
+    "livewire": {
+        "ids": [
+            7700010
+        ],
+        "ban": true
+    },
+    "livewire-key": {
+        "ids": [
+            7700011
+        ],
+        "ban": true
+    },
+    "react-flight": {
+        "ids": [
+            7700050
+        ],
+        "ban": true
+    },
+    "php-upload": {
+        "ids": [
+            7700020
+        ],
+        "ban": false
+    },
+    "log4shell": {
+        "ids": [
+            7700033
+        ],
+        "ban": false
+    },
+    "sensitive-files": {
+        "ids": [
+            7700030
+        ],
+        "ban": true
+    },
+    "known-probes": {
+        "ids": [
+            7700031
+        ],
+        "ban": true
+    },
+    "scanners": {
+        "ids": [
+            7700032
+        ],
+        "ban": false
+    },
+    "backup-files": {
+        "ids": [
+            7710001
+        ],
+        "ban": false
+    },
+    "sqli": {
+        "ids": [
+            7710010,
+            7710011,
+            7710012
+        ],
+        "ban": false
+    },
+    "xss": {
+        "ids": [
+            7710020
+        ],
+        "ban": false
+    },
+    "path-traversal": {
+        "ids": [
+            7710030
+        ],
+        "ban": false
+    },
+    "command-injection": {
+        "ids": [
+            7710040,
+            7710041
+        ],
+        "ban": false
+    }
+}

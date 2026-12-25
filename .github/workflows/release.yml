@@ -1,0 +1,80 @@
+name: release
+
+# A push to main is tested and released. Every night the same job looks for a
+# new Coraza or Go and, if the tests pass with it, commits it and releases too.
+# It has to be one job: a push made with GITHUB_TOKEN starts no other workflow.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '17 2 * * *'
+  workflow_dispatch:
+
+concurrency: release-${{ github.ref }}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          check-latest: true
+          cache: false
+
+      - name: Pick up new versions
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: |
+          go get -u github.com/corazawaf/coraza/v3@latest
+          go mod tidy
+          go env GOVERSION > .go-version
+
+      - run: go vet ./...
+      - run: go test ./...
+
+      - name: Decide whether there is something to release
+        id: decide
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            echo "release=false" >> "$GITHUB_OUTPUT"
+          elif [ "$GITHUB_EVENT_NAME" = push ]; then
+            echo "release=true" >> "$GITHUB_OUTPUT"
+          elif git diff --quiet; then
+            echo "release=false" >> "$GITHUB_OUTPUT"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -am "build: update Coraza and Go"
+            git push
+            echo "release=true" >> "$GITHUB_OUTPUT"
+          fi
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Build both architectures
+        id: build
+        if: steps.decide.outputs.release == 'true'
+        run: |
+          version="0.1.${GITHUB_RUN_NUMBER}"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          mkdir -p dist
+          for arch in amd64 arm64; do
+            CGO_ENABLED=0 GOOS=linux GOARCH="$arch" go build \
+              -trimpath -ldflags "-s -w -X main.version=$version" \
+              -o "dist/deploykin-waf-linux-$arch" .
+          done
+          (cd dist && sha256sum deploykin-waf-linux-* > SHA256SUMS)
+
+      - uses: softprops/action-gh-release@v2
+        if: steps.decide.outputs.release == 'true'
+        with:
+          tag_name: v${{ steps.build.outputs.version }}
+          target_commitish: ${{ steps.decide.outputs.commit }}
+          name: ${{ steps.build.outputs.version }}
+          files: |
+            dist/deploykin-waf-linux-amd64
+            dist/deploykin-waf-linux-arm64
+            dist/SHA256SUMS

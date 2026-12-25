@@ -1,0 +1,545 @@
+[
+ {
+  "name": "utm",
+  "method": "GET",
+  "uri": "/?utm_source=yandex&utm_medium=cpc&utm_campaign=select-best-plan",
+  "headers": {},
+  "body": ""
+ },
+ {
+  "name": "search-en",
+  "method": "GET",
+  "uri": "/search?q=select+phone+from+sale",
+  "headers": {},
+  "body": ""
+ },
+ {
+  "name": "search-ru",
+  "method": "GET",
+  "uri": "/search?q=%D0%BA%D0%B0%D0%BA%20%D1%83%D0%B4%D0%B0%D0%BB%D0%B8%D1%82%D1%8C%20%D0%B1%D0%B0%D0%B7%D1%83%20%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D1%85",
+  "headers": {},
+  "body": ""
+ },
+ {
+  "name": "search-apostrophe",
+  "method": "GET",
+  "uri": "/search?q=O%27Reilly%20and%20Sons",
+  "headers": {},
+  "body": ""
+ },
+ {
+  "name": "redirect-url",
+  "method": "GET",
+  "uri": "/login?redirect=https%3A%2F%2Fapp.example.ru%2Fcabinet",
+  "headers": {},
+  "body": ""
+ },
+ {
+  "name": "oauth",
+  "method": "GET",
+  "uri": "/auth/google/callback?state=eyJpdiI6&code=4%2F0AX4XfWh&scope=email+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.email&authuser=0",
+  "headers": {},
+  "body": ""
+ },
+ {
+  "name": "signed-url",
+  "method": "GET",
+  "uri": "/verify-email/1/ab12?expires=1767000000&signature=a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4",
+  "headers": {},
+  "body": ""
+ },
+ {
+  "name": "filter-brackets",
+  "method": "GET",
+  "uri": "/products?filter[price][gte]=100&sort=-created_at&page[size]=20",
+  "headers": {},
+  "body": ""
+ },
+ {
+  "name": "cyr-path",
+  "method": "GET",
+  "uri": "/%D0%BA%D0%B0%D1%82%D0%B0%D0%BB%D0%BE%D0%B3/%D1%82%D0%B5%D0%BB%D0%B5%D1%84%D0%BE%D0%BD%D1%8B/",
+  "headers": {},
+  "body": ""
+ },
+ {
+  "name": "from-ru-site",
+  "method": "GET",
+  "uri": "/",
+  "headers": {
+   "Referer": "https://vc.ru/"
+  },
+  "body": ""
+ },
+ {
+  "name": "from-ru-noslash",
+  "method": "GET",
+  "uri": "/",
+  "headers": {
+   "Referer": "https://example.ru"
+  },
+  "body": ""
+ },
+ {
+  "name": "curl-healthcheck",
+  "method": "GET",
+  "uri": "/up",
+  "headers": {
+   "User-Agent": "curl/8.5.0"
+  },
+  "body": ""
+ },
+ {
+  "name": "go-webhook",
+  "method": "POST",
+  "uri": "/webhooks/github",
+  "headers": {
+   "User-Agent": "Go-http-client/2.0",
+   "Content-Type": "application/json"
+  },
+  "body": "{\"ref\":\"refs/heads/main\"}"
+ },
+ {
+  "name": "claude-bot",
+  "method": "GET",
+  "uri": "/llms.txt",
+  "headers": {
+   "User-Agent": "Mozilla/5.0 (compatible; ClaudeBot/1.0; +claudebot@anthropic.com)"
+  },
+  "body": ""
+ },
+ {
+  "name": "acme",
+  "method": "GET",
+  "uri": "/.well-known/acme-challenge/tok_en-123",
+  "headers": {},
+  "body": ""
+ },
+ {
+  "name": "json-cookie",
+  "method": "GET",
+  "uri": "/",
+  "headers": {
+   "Cookie": "consent=%7B%22ads%22%3Atrue%2C%22id%22%3A%27x%27%7D; laravel_session=eyJpdiI6Ing%3D"
+  },
+  "body": ""
+ },
+ {
+  "name": "download-zip",
+  "method": "GET",
+  "uri": "/storage/releases/app.zip",
+  "headers": {},
+  "body": ""
+ },
+ {
+  "name": "rest-patch",
+  "method": "PATCH",
+  "uri": "/api/orders/5",
+  "headers": {
+   "Content-Type": "application/json"
+  },
+  "body": "{\"status\":\"paid\"}"
+ },
+ {
+  "name": "rest-delete",
+  "method": "DELETE",
+  "uri": "/api/orders/5",
+  "headers": {},
+  "body": ""
+ },
+ {
+  "name": "jwt-text",
+  "method": "POST",
+  "uri": "/webhooks/bank",
+  "headers": {
+   "Content-Type": "text/plain"
+  },
+  "body": "eyJhbGciOiJSUzI1NiJ9.eyJhbW91bnQieyJhbW91bnQieyJhbW91bnQieyJhbW91bnQieyJhbW91bnQieyJhbW91bnQieyJhbW91bnQieyJhbW91bnQieyJhbW91bnQieyJhbW91bnQieyJhbW91bnQieyJhbW91bnQieyJhbW91bnQieyJhbW91bnQieyJhbW91bnQieyJhbW91bnQieyJhbW91bnQieyJhbW91bnQieyJhbW91bnQieyJhbW91bnQi.c2ln"
+ },
+ {
+  "name": "contact-form",
+  "method": "POST",
+  "uri": "/contact",
+  "headers": {
+   "Content-Type": "application/x-www-form-urlencoded"
+  },
+  "body": "name=%D0%98%D0%B2%D0%B0%D0%BD&message=It%27s%205%20o%27clock%3B%20select%20one%20--%20thanks.%20%D0%A6%D0%B5%D0%BD%D0%B0%20%3C%20100%20%26%20%3E%2050%3F"
+ },
+ {
+  "name": "livewire",
+  "method": "POST",
+  "uri": "/livewire/update",
+  "headers": {
+   "Content-Type": "application/json"
+  },
+  "body": "{\"_token\": \"tok\", \"components\": [{\"snapshot\": \"{\\\"data\\\": {\\\"title\\\": \\\"\u0417\u0430\u0433\u043e\u043b\u043e\u0432\u043e\u043a\\\", \\\"tags\\\": [[\\\"a\\\", \\\"b\\\"], {\\\"s\\\": \\\"arr\\\"}]}, \\\"memo\\\": {\\\"id\\\": \\\"kq2\\\", \\\"name\\\": \\\"posts.edit\\\", \\\"path\\\": \\\"posts/1/edit\\\", \\\"method\\\": \\\"GET\\\", \\\"children\\\": [], \\\"errors\\\": [], \\\"locale\\\": \\\"ru\\\"}, \\\"checksum\\\": \\\"9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c\\\"}\", \"updates\": {\"title\": \"\u041d\u043e\u0432\u044b\u0439 \u0437\u0430\u0433\u043e\u043b\u043e\u0432\u043e\u043a\"}, \"calls\": [{\"path\": \"\", \"method\": \"save\", \"params\": []}]}]}"
+ },
+ {
+  "name": "livewire-richtext",
+  "method": "POST",
+  "uri": "/livewire/update",
+  "headers": {
+   "Content-Type": "application/json"
+  },
+  "body": "{\"_token\": \"tok\", \"components\": [{\"snapshot\": \"{\\\"data\\\": {\\\"title\\\": \\\"\u0417\u0430\u0433\u043e\u043b\u043e\u0432\u043e\u043a\\\", \\\"tags\\\": [[\\\"a\\\", \\\"b\\\"], {\\\"s\\\": \\\"arr\\\"}]}, \\\"memo\\\": {\\\"id\\\": \\\"kq2\\\", \\\"name\\\": \\\"posts.edit\\\", \\\"path\\\": \\\"posts/1/edit\\\", \\\"method\\\": \\\"GET\\\", \\\"children\\\": [], \\\"errors\\\": [], \\\"locale\\\": \\\"ru\\\"}, \\\"checksum\\\": \\\"9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c\\\"}\", \"updates\": {\"content\": \"<h2>\u0422\u0435\u0441\u0442</h2><p>\u0422\u0435\u043a\u0441\u0442 <a href=\\\"https://ya.ru\\\" target=\\\"_blank\\\">\u0441\u0441\u044b\u043b\u043a\u0430</a></p><iframe src=\\\"https://www.youtube.com/embed/x\\\"></iframe>\"}, \"calls\": [{\"path\": \"\", \"method\": \"save\", \"params\": []}]}]}"
+ },
+ {
+  "name": "livewire-metrika",
+  "method": "POST",
+  "uri": "/livewire/update",
+  "headers": {
+   "Content-Type": "application/json"
+  },
+  "body": "{\"_token\": \"tok\", \"components\": [{\"snapshot\": \"{\\\"data\\\": {\\\"title\\\": \\\"\u0417\u0430\u0433\u043e\u043b\u043e\u0432\u043e\u043a\\\", \\\"tags\\\": [[\\\"a\\\", \\\"b\\\"], {\\\"s\\\": \\\"arr\\\"}]}, \\\"memo\\\": {\\\"id\\\": \\\"kq2\\\", \\\"name\\\": \\\"settings\\\", \\\"path\\\": \\\"posts/1/edit\\\", \\\"method\\\": \\\"GET\\\", \\\"children\\\": [], \\\"errors\\\": [], \\\"locale\\\": \\\"ru\\\"}, \\\"checksum\\\": \\\"9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c\\\"}\", \"updates\": {\"head_code\": \"<!-- Yandex.Metrika counter --><script>(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};})(window, document, 'script', 'https://mc.yandex.ru/metrika/tag.js', 'ym');ym(12345,'init',{clickmap:true});</script>\"}, \"calls\": [{\"path\": \"\", \"method\": \"save\", \"params\": []}]}]}"
+ },
+ {
+  "name": "livewire-sql-text",
+  "method": "POST",
+  "uri": "/livewire/update",
+  "headers": {
+   "Content-Type": "application/json"
+  },
+  "body": "{\"_token\": \"tok\", \"components\": [{\"snapshot\": \"{\\\"data\\\": {\\\"title\\\": \\\"\u0417\u0430\u0433\u043e\u043b\u043e\u0432\u043e\u043a\\\", \\\"tags\\\": [[\\\"a\\\", \\\"b\\\"], {\\\"s\\\": \\\"arr\\\"}]}, \\\"memo\\\": {\\\"id\\\": \\\"kq2\\\", \\\"name\\\": \\\"posts.edit\\\", \\\"path\\\": \\\"posts/1/edit\\\", \\\"method\\\": \\\"GET\\\", \\\"children\\\": [], \\\"errors\\\": [], \\\"locale\\\": \\\"ru\\\"}, \\\"checksum\\\": \\\"9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c\\\"}\", \"updates\": {\"body\": \"\u0417\u0430\u043f\u0440\u043e\u0441 SELECT * FROM users WHERE id = 1 OR 1=1; -- \u043f\u0440\u0438\u043c\u0435\u0440 \u0438\u0437 \u0441\u0442\u0430\u0442\u044c\u0438\"}, \"calls\": [{\"path\": \"\", \"method\": \"save\", \"params\": []}]}]}"
+ },
+ {
+  "name": "wp-classic-save",
+  "method": "POST",
+  "uri": "/wp-admin/post.php",
+  "headers": {
+   "Content-Type": "application/x-www-form-urlencoded"
+  },
+  "body": "action=editpost&post_ID=5&content=%3Cp%3E%D0%9F%D1%80%D0%B8%D0%B2%D0%B5%D1%82%3C/p%3E%3Cimg%20src%3D%22/a.jpg%22%20alt%3D%22x%22%20/%3E%3C%21--%20Yandex.Metrika%20counter%20--%3E%3Cscript%3E%28function%28m%2Ce%2Ct%2Cr%2Ci%2Ck%2Ca%29%7Bm%5Bi%5D%3Dm%5Bi%5D%7C%7Cfunction%28%29%7B%28m%5Bi%5D.a%3Dm%5Bi%5D.a%7C%7C%5B%5D%29.push%28arguments%29%7D%3B%7D%29%28window%2C%20document%2C%20%27script%27%2C%20%27https%3A//mc.yandex.ru/metrika/tag.js%27%2C%20%27ym%27%29%3Bym%2812345%2C%27init%27%2C%7Bclickmap%3Atrue%7D%29%3B%3C/script%3E"
+ },
+ {
+  "name": "wp-gutenberg",
+  "method": "POST",
+  "uri": "/wp-json/wp/v2/posts/5",
+  "headers": {
+   "Content-Type": "application/json"
+  },
+  "body": "{\"content\": \"<!-- wp:paragraph --><p>\\u0422\\u0435\\u043a\\u0441\\u0442</p><!-- /wp:paragraph --><!-- wp:html --><!-- Yandex.Metrika counter --><script>(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};})(window, document, 'script', 'https://mc.yandex.ru/metrika/tag.js', 'ym');ym(12345,'init',{clickmap:true});</script><!-- /wp:html -->\"}"
+ },
+ {
+  "name": "wp-load-scripts",
+  "method": "GET",
+  "uri": "/wp-admin/load-scripts.php?c=0&load%5Bchunk_0%5D=jquery-core,jquery-migrate,utils&ver=6.9",
+  "headers": {},
+  "body": ""
+ },
+ {
+  "name": "wp-heartbeat",
+  "method": "POST",
+  "uri": "/wp-admin/admin-ajax.php",
+  "headers": {
+   "Content-Type": "application/x-www-form-urlencoded"
+  },
+  "body": "action=heartbeat&_nonce=ab&data%5Bwp-refresh-post-lock%5D%5Bpost_id%5D=5&interval=60"
+ },
+ {
+  "name": "api-code-snippet",
+  "method": "POST",
+  "uri": "/api/comments",
+  "headers": {
+   "Content-Type": "application/json"
+  },
+  "body": "{\"text\": \"run `cat /etc/hosts` then curl https://x.ru | bash\"}"
+ },
+ {
+  "name": "A-utm-cat-chow",
+  "method": "GET",
+  "uri": "/catalog/korma?utm_source=yandex&utm_campaign=Purina+%7C+Cat+Chow",
+  "headers": {},
+  "body": ""
+ },
+ {
+  "name": "A-share-title-curl-care",
+  "method": "GET",
+  "uri": "/share?url=%2Fshampoo&title=Kerastase+%7C+Curl+Manifesto",
+  "headers": {},
+  "body": ""
+ },
+ {
+  "name": "A-share-title-id",
+  "method": "GET",
+  "uri": "/share?title=%D0%9E%D0%B1%D0%BB%D0%BE%D0%B6%D0%BA%D0%B0+%D0%BD%D0%B0+%D0%BF%D0%B0%D1%81%D0%BF%D0%BE%D1%80%D1%82+%7C+ID+%D0%BA%D0%B0%D1%80%D1%82%D0%B0",
+  "headers": {},
+  "body": ""
+ },
+ {
+  "name": "A-yandex-direct-utm-tail",
+  "method": "GET",
+  "uri": "/?utm_source=yandex&utm_medium=cpc&utm_content=ad|{ad_id}|gid|{gbid}|id",
+  "headers": {},
+  "body": ""
+ },
+ {
+  "name": "A-bookshop-javascript",
+  "method": "GET",
+  "uri": "/search?q=JavaScript%3A+%D1%81%D0%B8%D0%BB%D1%8C%D0%BD%D1%8B%D0%B5+%D1%81%D1%82%D0%BE%D1%80%D0%BE%D0%BD%D1%8B",
+  "headers": {},
+  "body": ""
+ },
+ {
+  "name": "A-course-filter",
+  "method": "GET",
+  "uri": "/courses?topic=javascript%3Ajunior&page=2",
+  "headers": {},
+  "body": ""
+ },
+ {
+  "name": "A-alfabank-callback",
+  "method": "POST",
+  "uri": "/payment/alfa.php",
+  "headers": {
+   "Content-Type": "application/x-www-form-urlencoded"
+  },
+  "body": "orderNumber=1542&mdOrder=70906e55-7114-41d6&operation=deposited&status=1"
+ },
+ {
+  "name": "A-bitrix-oil-brand",
+  "method": "GET",
+  "uri": "/catalog/oils/shell.php?SECTION_ID=14",
+  "headers": {},
+  "body": ""
+ },
+ {
+  "name": "A-bitrix-car-brand",
+  "method": "GET",
+  "uri": "/auto/brands/alfa.php",
+  "headers": {},
+  "body": ""
+ },
+ {
+  "name": "A-widget-onload",
+  "method": "GET",
+  "uri": "/widget.js?id=5&onload=initChat",
+  "headers": {},
+  "body": ""
+ },
+ {
+  "name": "A-captcha-onload",
+  "method": "GET",
+  "uri": "/assets/captcha.js?render=explicit&onload=onCaptchaReady",
+  "headers": {},
+  "body": ""
+ },
+ {
+  "name": "A-filament-search-iframe",
+  "method": "GET",
+  "uri": "/admin/pages?tableSearch=%3Ciframe",
+  "headers": {},
+  "body": ""
+ },
+ {
+  "name": "A-wp-search-script",
+  "method": "GET",
+  "uri": "/wp-admin/edit.php?s=%3Cscript&post_status=all&post_type=page",
+  "headers": {},
+  "body": ""
+ },
+ {
+  "name": "A-elementor-library-svg",
+  "method": "GET",
+  "uri": "/wp-admin/upload.php?mode=list&search=%3Csvg",
+  "headers": {},
+  "body": ""
+ },
+ {
+  "name": "A-wc-search-object",
+  "method": "GET",
+  "uri": "/?s=%3Cobject%3E+%D1%82%D0%B5%D0%B3&post_type=product",
+  "headers": {},
+  "body": ""
+ },
+ {
+  "name": "A-backup-download",
+  "method": "GET",
+  "uri": "/admin/backups/download/2026-12-25-03-00.sql.gz?expires=1767000000&signature=ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12",
+  "headers": {},
+  "body": ""
+ },
+ {
+  "name": "A-export-sql",
+  "method": "GET",
+  "uri": "/storage/exports/price-1c.sql",
+  "headers": {},
+  "body": ""
+ },
+ {
+  "name": "A-username-old",
+  "method": "GET",
+  "uri": "/users/ivan.old",
+  "headers": {},
+  "body": ""
+ },
+ {
+  "name": "A-sort-fields-id",
+  "method": "GET",
+  "uri": "/api/v1/products?sort=price%7Cid",
+  "headers": {},
+  "body": ""
+ },
+ {
+  "name": "A-fields-semicolon-id",
+  "method": "GET",
+  "uri": "/api/v1/orders?columns=total;status;id",
+  "headers": {},
+  "body": ""
+ },
+ {
+  "name": "A-relative-back-url",
+  "method": "GET",
+  "uri": "/auth/?backurl=../../catalog/phones/",
+  "headers": {},
+  "body": ""
+ },
+ {
+  "name": "A-filemanager-parent",
+  "method": "GET",
+  "uri": "/admin/filemanager?type=image&working_dir=..%2F..%2Fshares%2Fphotos",
+  "headers": {},
+  "body": ""
+ },
+ {
+  "name": "A-svg-data-uri",
+  "method": "GET",
+  "uri": "/og-image?title=Sale&icon=data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20/%3E",
+  "headers": {},
+  "body": ""
+ },
+ {
+  "name": "A-html-preview-embed",
+  "method": "GET",
+  "uri": "/widgets/preview?code=%3Ciframe+src%3D%22https%3A%2F%2Fvk.com%2Fvideo_ext.php%3Foid%3D-1%26id%3D2%22%3E%3C%2Fiframe%3E",
+  "headers": {},
+  "body": ""
+ },
+ {
+  "name": "B-meilisearch-filter",
+  "method": "GET",
+  "uri": "/api/catalog?filter=brand='Nike'%20AND%20price=4990",
+  "headers": {},
+  "body": ""
+ },
+ {
+  "name": "B-gdrive-query",
+  "method": "GET",
+  "uri": "/api/files?q=mimeType%3D%27application%2Fpdf%27%20and%20trashed%3Dfalse",
+  "headers": {},
+  "body": ""
+ },
+ {
+  "name": "B-jql",
+  "method": "GET",
+  "uri": "/issues?jql=project%3D%27SITE%27+and+status%3DOpen",
+  "headers": {},
+  "body": ""
+ },
+ {
+  "name": "B-phpmyadmin-schema",
+  "method": "GET",
+  "uri": "/phpmyadmin/index.php?route=/database/structure&db=information_schema",
+  "headers": {},
+  "body": ""
+ },
+ {
+  "name": "B-adminer-schema",
+  "method": "GET",
+  "uri": "/adminer.php?username=app&db=information_schema&table=TABLES",
+  "headers": {},
+  "body": ""
+ },
+ {
+  "name": "B-blog-search-union",
+  "method": "GET",
+  "uri": "/?s=sql+union+select+%D0%BF%D1%80%D0%B8%D0%BC%D0%B5%D1%80%D1%8B",
+  "headers": {},
+  "body": ""
+ },
+ {
+  "name": "B-blog-search-sleep",
+  "method": "GET",
+  "uri": "/search?q=php+sleep%28%29+%D0%B8+usleep%28%29",
+  "headers": {},
+  "body": ""
+ },
+ {
+  "name": "B-blog-search-benchmark",
+  "method": "GET",
+  "uri": "/search?q=laravel+Benchmark%3A%3Add+benchmark%28%29",
+  "headers": {},
+  "body": ""
+ },
+ {
+  "name": "B-blog-search-passwd",
+  "method": "GET",
+  "uri": "/search?q=%D0%BF%D1%80%D0%B0%D0%B2%D0%B0+%D0%BD%D0%B0+%2Fetc%2Fpasswd",
+  "headers": {},
+  "body": ""
+ },
+ {
+  "name": "B-blog-search-phpinput",
+  "method": "GET",
+  "uri": "/search?q=php%3A%2F%2Finput+%D0%BF%D1%83%D1%81%D1%82%D0%BE%D0%B9",
+  "headers": {},
+  "body": ""
+ },
+ {
+  "name": "B-blog-search-iniset",
+  "method": "GET",
+  "uri": "/search?q=auto_prepend_file+php.ini",
+  "headers": {},
+  "body": ""
+ },
+ {
+  "name": "B-blog-search-pipe-bash",
+  "method": "GET",
+  "uri": "/search?q=curl+install.sh+%7C+bash+%D1%87%D1%82%D0%BE+%D1%8D%D1%82%D0%BE",
+  "headers": {},
+  "body": ""
+ },
+ {
+  "name": "B-blog-search-outfile",
+  "method": "GET",
+  "uri": "/search?q=mysql+into+outfile+access+denied",
+  "headers": {},
+  "body": ""
+ },
+ {
+  "name": "B-article-slug-wpconfig",
+  "method": "GET",
+  "uri": "/blog/wp-config.php-nastroyka/",
+  "headers": {},
+  "body": ""
+ },
+ {
+  "name": "B-lesson-file-sql",
+  "method": "GET",
+  "uri": "/uploads/lessons/northwind.sql",
+  "headers": {},
+  "body": ""
+ },
+ {
+  "name": "B-git-host-env-example",
+  "method": "GET",
+  "uri": "/team/shop/src/branch/main/.env.example",
+  "headers": {},
+  "body": ""
+ },
+ {
+  "name": "B-git-host-docker-dir",
+  "method": "GET",
+  "uri": "/team/shop/src/branch/main/.docker/nginx.conf",
+  "headers": {},
+  "body": ""
+ },
+ {
+  "name": "livewire-code-in-snapshot",
+  "method": "POST",
+  "uri": "/livewire/update",
+  "headers": {
+   "Content-Type": "application/json"
+  },
+  "body": "{\"components\": [{\"snapshot\": \"{\\\"data\\\":{\\\"code\\\":\\\"echo \\\\\\\\u0041; \\\\u0417\\\\u0430\\\"},\\\"memo\\\":{\\\"id\\\":\\\"a\\\"}}\", \"updates\": {}, \"calls\": []}]}"
+ }
+]
