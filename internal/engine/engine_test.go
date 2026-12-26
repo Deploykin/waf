@@ -81,7 +81,7 @@ func build(t *testing.T, q request) *http.Request {
 
 func inspect(t *testing.T, e *Engine, r *http.Request, limit int64, name func(int) (string, bool)) string {
 	t.Helper()
-	matches, complete := e.Inspect(r, "203.0.113.5", "site.example.ru", limit, name, func() {})
+	matches, complete := e.Inspect(r, "203.0.113.5", "site.example.ru", limit, name, func([]byte) {}, func() {})
 	if !complete {
 		t.Error("the rules ran out of time")
 	}
@@ -160,6 +160,6 @@ func BenchmarkOrdinaryForm(b *testing.B) {
 		r, _ := http.NewRequest("POST", "/contact", strings.NewReader("name=Ivan&message=Hello+there"))
 		r.RequestURI = "/contact"
 		r.Header.Set("Content-Type", "application/x-www-form-urlencoded")
-		e.Inspect(r, "203.0.113.5", "a.ru", limit, func(int) (string, bool) { return "", false }, func() {})
+		e.Inspect(r, "203.0.113.5", "a.ru", limit, func(int) (string, bool) { return "", false }, func([]byte) {}, func() {})
 	}
 }

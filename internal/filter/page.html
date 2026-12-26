@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="{{lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>{{title}}</title>
+<style nonce="{{nonce}}">:root{--bg:#fafafa;--card:#fff;--line:#e5e5e5;--edge:#d4d4d4;--ink:#171717;--text:#525252;--muted:#8a8a8a;--grid:#1717170a;--seg:#ededed;--pick:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#0a0a0a;--card:#171717;--line:#262626;--edge:#404040;--ink:#fafafa;--text:#a3a3a3;--muted:#7d7d7d;--grid:#fafafa0a;--seg:#171717;--pick:#2e2e2e}}
+[lang=ru] [lang=en],[lang=en] [lang=ru]{display:none}
+*{margin:0;padding:0;box-sizing:border-box}
+html{min-height:100%;background:radial-gradient(#0000 20%,var(--bg) 70%) no-repeat,linear-gradient(90deg,var(--grid) 1px,#0000 0) 50%/4rem 4rem,linear-gradient(var(--grid) 1px,#0000 0) 50%/4rem 4rem,var(--bg)}
+body{min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:1.5rem 1rem;color:var(--text);font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center;-webkit-font-smoothing:antialiased}
+main{width:100%;max-width:26rem;margin:auto;padding:2.5rem 0 2rem}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.kin{display:block;width:5rem;margin:auto;color:var(--ink);overflow:visible}
+.e{fill:var(--bg);transform:translate(var(--x,0),var(--y,0));transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.e rect{transform-box:fill-box;transform-origin:50% 100%;animation:b 4.2s infinite}
+.f{fill:none;stroke:var(--bg);stroke-width:6;stroke-linecap:square;opacity:0}
+@keyframes b{0%,95%,to{transform:none}97%{transform:scaleY(.1)}}
+@keyframes l{0%,to{transform:translateX(-6px)}50%{transform:translateX(6px)}}
+@keyframes hop{45%{transform:translateY(-9px)}}
+@keyframes bar{from{left:-35%}to{left:100%}}
+@keyframes spin{to{rotate:360deg}}
+[data-s=run] .e,[data-s=busy] .e{animation:l 1.1s ease-in-out infinite}
+[data-s=ok] .e,[data-s=fail] .e{opacity:0}
+[data-s=ok] .happy,[data-s=fail] .cross{opacity:1}
+[data-s=ok] .kin{animation:hop .42s ease-out}
+nav{position:fixed;top:1rem;right:1rem;display:flex;gap:2px;padding:3px;border-radius:8px;background:var(--seg)}
+nav button{padding:.125rem .5rem;border:0;border-radius:6px;background:none;color:var(--muted);font:500 12px/1.6 ui-monospace,Menlo,monospace}
+nav button:hover,[lang=ru] [data-lang=ru],[lang=en] [data-lang=en]{color:var(--ink)}
+[lang=ru] [data-lang=ru],[lang=en] [data-lang=en]{background:var(--pick);box-shadow:0 1px 2px #0000001f}
+.tag{display:inline-block;max-width:100%;margin-top:2rem;padding:.125rem .625rem;border:1px solid var(--line);border-radius:99px;background:var(--card);font:12px/1.6 ui-monospace,Menlo,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+h1{margin-top:1rem;color:var(--ink);font-size:1.5rem;font-weight:600;line-height:1.25;letter-spacing:-.02em;text-wrap:balance}
+.t{min-height:2.8rem;margin-top:.5rem;font-size:14px;text-wrap:pretty}
+[data-on]{display:none}
+[data-s=run] [data-on~=run],[data-s=ask] [data-on~=ask],[data-s=busy] [data-on~=busy],[data-s=ok] [data-on~=ok],[data-s=fail] [data-on~=fail],[data-s=nojs] [data-on~=nojs],[data-s=ok][data-k=run] .slot [data-on~=run],[data-s=ok][data-k=ask] .slot [data-on~=ask]{display:block}
+.slot{min-height:4rem;margin-top:1.25rem;display:grid;grid-template-columns:minmax(0,1fr);place-items:center}
+.slot>*{max-width:100%}
+.bar{position:relative;width:12rem;height:3px;border-radius:3px;background:var(--line);overflow:hidden}
+.bar::after{content:"";position:absolute;inset:0 auto 0 -35%;width:35%;border-radius:3px;background:var(--ink);animation:bar 1.1s cubic-bezier(.45,.1,.55,.9) infinite}
+[data-s=ok] .bar::after{animation:none;left:0;width:100%;transition:width .25s}
+.human{display:flex;align-items:center;gap:.875rem;width:19rem;max-width:100%;height:4rem;padding:0 1rem;border:1px solid var(--edge);border-radius:12px;background:var(--card);color:var(--ink);font-weight:500;text-align:left;box-shadow:0 1px 2px #0000000d;transition:border-color .15s,scale .15s,box-shadow .15s}
+.human:hover{border-color:var(--ink);box-shadow:0 1px 2px #0000000d,0 6px 20px -8px #0000002e}
+.human:active{scale:.985}
+.human:disabled{cursor:default;border-color:var(--edge);box-shadow:none;scale:1}
+.box{flex:none;display:grid;place-items:center;width:1.625rem;height:1.625rem;border:1.5px solid var(--muted);border-radius:7px;transition:border-radius .2s,background .2s,border-color .2s}
+.box svg{width:1rem;height:1rem;fill:none;stroke:var(--card);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:14;stroke-dashoffset:14}
+[data-s=ask] .human:hover .box{border-color:var(--ink)}
+[data-s=busy] .box{border-radius:50%;border-color:var(--ink) var(--line) var(--line);animation:spin .7s linear infinite}
+[data-s=ok] .box{border-color:var(--ink);background:var(--ink)}
+[data-s=ok] .box svg{stroke-dashoffset:0;transition:stroke-dashoffset .25s .1s}
+.human small{margin-left:auto;color:var(--muted);font:500 11px/1 ui-monospace,Menlo,monospace}
+.again{height:2.5rem;padding:0 1.125rem;border:0;border-radius:9px;background:var(--ink);color:var(--card);font-size:14px;font-weight:500}
+.code{margin-top:1rem;color:var(--muted);font:12px/1.6 ui-monospace,Menlo,monospace}
+footer{font-size:12px;color:var(--muted)}
+footer a{color:inherit;text-decoration:none}
+footer a:hover{color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}</style>
+<noscript><style nonce="{{nonce}}">body[data-s] [data-on]{display:none}body[data-s] [data-on~=nojs]{display:block}</style></noscript>
+</head>
+<body data-s="{{state}}" data-seed="{{seed}}" data-get="{{get}}">
+<nav aria-label="Language"><button type="button" data-lang="ru" title="Русский">RU</button><button type="button" data-lang="en" title="English">EN</button></nav>
+<main>
+<svg class="kin" viewBox="0 0 84 72" aria-hidden="true"><rect width="84" height="72" rx="18" fill="currentColor"/><g class="e"><rect x="24" y="24" width="12" height="24" rx="1.5"/><rect x="48" y="24" width="12" height="24" rx="1.5"/></g><path class="f happy" d="M22 41L30 32L38 41M46 41L54 32L62 41"/><path class="f cross" d="M24 30L36 42M36 30L24 42M48 30L60 42M60 30L48 42"/></svg>
+<div class="tag">{{host}}</div>
+<div aria-live="polite">
+<h1>
+<span data-on="run"><span lang="ru">Проверяем браузер</span><span lang="en">Checking your browser</span></span>
+<span data-on="ask busy"><span lang="ru">Подтвердите, что вы человек</span><span lang="en">Confirm you are human</span></span>
+<span data-on="ok"><span lang="ru">Готово, открываем сайт</span><span lang="en">Done, opening the site</span></span>
+<span data-on="fail"><span lang="ru">Не получилось проверить браузер</span><span lang="en">We could not check your browser</span></span>
+<span data-on="nojs"><span lang="ru">Включите JavaScript</span><span lang="en">Turn on JavaScript</span></span>
+</h1>
+<div class="t">
+<p data-on="run"><span lang="ru">Обычно это занимает секунду, нажимать ничего не нужно.</span><span lang="en">It usually takes a second, there is nothing to press.</span></p>
+<p data-on="ok"><span lang="ru">В следующий раз он откроется сразу.</span><span lang="en">Next time it will open right away.</span></p>
+<p data-on="ask busy"><span lang="ru">Одно нажатие, и сайт откроется. Так он защищается от ботов.</span><span lang="en">One press and the site opens. This is how it keeps bots away.</span></p>
+<p data-on="fail"><span lang="ru">Попробуйте ещё раз или откройте сайт в другом браузере. Если не поможет, напишите владельцу сайта и укажите код.</span><span lang="en">Try again or open the site in another browser. If that does not help, send the code below to the site owner.</span></p>
+<p data-on="nojs"><span lang="ru">Без него проверка не пройдёт. Включите его в настройках браузера и обновите страницу.</span><span lang="en">The check does not work without it. Turn it on in the browser settings and reload the page.</span></p>
+</div>
+</div>
+<div class="slot">
+<div data-on="run"><div class="bar"></div></div>
+<div data-on="ask busy"><button class="human" type="button"><span class="box"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7"/></svg></span><span lang="ru">Я человек</span><span lang="en">I am human</span><small>Deploykin</small></button></div>
+<div data-on="fail"><button class="again" type="button"><span lang="ru">Попробовать ещё раз</span><span lang="en">Try again</span></button><p class="code">{{code}}</p></div>
+</div>
+</main>
+<footer><a href="https://deploykin.com" rel="noopener"><span lang="ru">Защита Deploykin</span><span lang="en">Protected by Deploykin</span></a></footer>
+<script nonce="{{nonce}}">
+// For browsers that cannot read the script below.
+setTimeout(function () { if (!window.dk) { document.body.setAttribute('data-s', 'fail'); } }, 3000);
+</script>
+<script nonce="{{nonce}}">
+(() => {
+window.dk = 1;
+const d = document, root = d.documentElement, body = d.body, given = body.dataset;
+d.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => { root.lang = b.dataset.lang; }));
+
+const K = [], H = [];
+for (let p = 2, n = 0; n < 64; p++) {
+    let prime = true;
+    for (let i = 2; i * i <= p; i++) { if (p % i === 0) { prime = false; break; } }
+    if (prime) { if (n < 8) { H[n] = Math.sqrt(p) % 1 * 4294967296 | 0; } K[n++] = Math.cbrt(p) % 1 * 4294967296 | 0; }
+}
+const w = new Int32Array(64);
+const rot = (x, n) => x >>> n | x << 32 - n;
+// First 32 bits of SHA-256 of a string up to 55 characters.
+const head = (s) => {
+    w.fill(0, 0, 16);
+    for (let i = 0; i < s.length; i++) { w[i >> 2] |= s.charCodeAt(i) << 24 - i % 4 * 8; }
+    w[s.length >> 2] |= 128 << 24 - s.length % 4 * 8;
+    w[15] = s.length * 8;
+    for (let i = 16; i < 64; i++) {
+        const a = w[i - 15], b = w[i - 2];
+        w[i] = w[i - 16] + (rot(a, 7) ^ rot(a, 18) ^ a >>> 3) + w[i - 7] + (rot(b, 17) ^ rot(b, 19) ^ b >>> 10) | 0;
+    }
+    let [a, b, c, e0, e, f, g, h] = H;
+    for (let i = 0; i < 64; i++) {
+        const t1 = h + (rot(e, 6) ^ rot(e, 11) ^ rot(e, 25)) + (e & f ^ ~e & g) + K[i] + w[i] | 0;
+        const t2 = (rot(a, 2) ^ rot(a, 13) ^ rot(a, 22)) + (a & b ^ a & c ^ b & c) | 0;
+        h = g; g = f; f = e; e = e0 + t1 | 0; e0 = c; c = b; b = a; a = t1 + t2 | 0;
+    }
+    return a + H[0] >>> 0;
+};
+
+// Timers of a page in the background are slowed down, messages are not.
+const solve = (seed) => new Promise((done) => {
+    const next = new MessageChannel();
+    let n = 0;
+    next.port1.onmessage = () => {
+        for (const stop = n + 2500; n < stop; n++) {
+            if (head(seed + n) >>> 16 === 0) { next.port1.close(); return done(n); }
+        }
+        next.port2.postMessage(0);
+    };
+    next.port2.postMessage(0);
+});
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const ask = (data) => fetch('/.deploykin-check', {
+    credentials: 'same-origin', cache: 'no-store', ...(data ? { method: 'POST', body: new URLSearchParams(data) } : {}),
+});
+// A form that was sent here must not be sent again without its visitor.
+const open = () => given.get === '1' ? location.reload() : location.replace(location.origin + location.pathname + location.search);
+
+// Something on the way may lose the cookie, and the page would open itself forever.
+const rounds = (add) => {
+    try {
+        const [count, since] = JSON.parse(sessionStorage.getItem('dk') || '[0,0]');
+        const recent = Date.now() - since < 60000 ? count : 0;
+        if (add !== undefined) { sessionStorage.setItem('dk', JSON.stringify([add && recent + add, recent ? since : Date.now()])); }
+        return recent;
+    } catch { return 0; }
+};
+
+const prove = async (pressed) => {
+    let seed = given.seed;
+    for (let i = 0; i < 2; i++) {
+        const answer = await ask({ s: seed, n: await solve(seed), p: +pressed, w: +!!navigator.webdriver });
+        // The site itself has answered, so the check is no longer there.
+        if (!(answer.headers.get('content-type') || '').includes('json')) { return; }
+        const told = await answer.json();
+        if (told.seed) { seed = told.seed; continue; }
+        if (!answer.ok || !(await ask()).ok) { break; }
+        return;
+    }
+    throw new Error('refused');
+};
+const go = async (state, pressed) => {
+    given.s = state;
+    given.k = pressed ? 'ask' : 'run';
+    try {
+        if (rounds() > 2) { throw new Error('goes round'); }
+        await Promise.all([given.preview ? solve(random()) : prove(pressed), wait(given.preview ? 1500 : 400)]);
+        given.s = 'ok';
+        await wait(given.preview ? 2000 : 300);
+        if (given.preview) { return location.reload(); }
+        rounds(1);
+        open();
+    } catch { given.s = 'fail'; }
+};
+const random = () => Math.random().toString(36).slice(2);
+
+const press = d.querySelector('.human');
+press.addEventListener('click', (e) => { press.disabled = true; go('busy', e.isTrusted); });
+d.querySelector('.again').addEventListener('click', () => { rounds(0); open(); });
+if (given.s === 'run') { go('run', false); }
+
+const eyes = d.querySelector('.e'), kin = d.querySelector('.kin');
+addEventListener('pointermove', (e) => {
+    const r = kin.getBoundingClientRect(), dx = e.clientX - r.left - r.width / 2, dy = e.clientY - r.top - r.height / 2, l = Math.hypot(dx, dy) || 1, k = Math.min(1, l / 240);
+    eyes.style.setProperty('--x', dx / l * k * 7 + 'px');
+    eyes.style.setProperty('--y', dy / l * k * 6 + 'px');
+}, { passive: true });
+})();
+</script>
+</body>
+</html>

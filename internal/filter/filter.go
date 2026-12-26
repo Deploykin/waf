@@ -2,6 +2,7 @@
 package filter
 
 import (
+	"context"
 	"encoding/json"
 	"net/http"
 	"runtime/debug"
@@ -32,18 +33,36 @@ type state struct {
 }
 
 type Filter struct {
-	config  Config
-	log     *Log
-	slots   chan struct{}
-	started time.Time
-	state   atomic.Pointer[state]
+	config   Config
+	log      *Log
+	slots    chan struct{}
+	started  time.Time
+	state    atomic.Pointer[state]
+	passes   passes
+	bots     *bots
+	visitors *visitors
 
-	checked, blocked, watched, unchecked atomic.Int64
+	checked, blocked, watched, unchecked, asked atomic.Int64
 }
 
 func New(config Config, log *Log) (*Filter, error) {
-	f := &Filter{config: config, log: log, slots: make(chan struct{}, parallel), started: time.Now()}
+	f := &Filter{config: config, log: log, slots: make(chan struct{}, parallel), started: time.Now(), bots: newBots(), visitors: newVisitors(log)}
 	return f, f.Reload()
+}
+
+// Run keeps count of the visitors until the context ends.
+func (f *Filter) Run(ctx context.Context) {
+	ticker := time.NewTicker(10 * time.Second)
+	defer ticker.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			f.visitors.close()
+			return
+		case now := <-ticker.C:
+			f.visitors.sweep(now, f.state.Load().policy.IsShared)
+		}
+	}
 }
 
 // Reload swaps rules and policy together, or changes nothing if either is broken.
@@ -62,67 +81,101 @@ func (f *Filter) Reload() error {
 
 func (f *Filter) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	now := f.state.Load()
-	client := r.Header.Get("X-Deploykin-Client")
-	host := r.Header.Get("X-Deploykin-Host")
-	siteID := r.Header.Get("X-Deploykin-Site")
-	for _, own := range []string{"X-Deploykin-Client", "X-Deploykin-Host", "X-Deploykin-Site"} {
-		r.Header.Del(own)
+	q := read(r)
+	site := now.policy.Site(q.site)
+	if q.path == checkPath && site.Asks() {
+		f.receive(w, q, now, site)
+		return
 	}
-
-	site := now.policy.Site(siteID)
-	if site.Idle() || now.policy.IsTrusted(client) {
+	if now.policy.IsTrusted(q.client) {
 		pass(w)
 		return
 	}
 
-	path := policy.CleanPath(r.RequestURI)
-	var matches []engine.Match
+	pages := []string{}
+	if q.check {
+		pages = append(pages, q.path)
+	}
+	var doubts []engine.Match
+	if q.rules && (!site.Idle() || site.Asks()) {
+		matches, from := f.inspect(q, now, site)
+		pages = append(pages, from...)
+		refused := false
+		if doubts, refused = f.judge(q, now, site, matches); refused {
+			http.Error(w, "Forbidden", http.StatusForbidden)
+			return
+		}
+	}
+	f.decide(w, q, now, site, doubts, pages)
+}
+
+// inspect shows the request to the rules, and names the pages a Livewire request came from.
+func (f *Filter) inspect(q request, now *state, site policy.Site) (matches []engine.Match, pages []string) {
 	complete := false
+	checked := site.Check.Scope == policy.Pages || site.Check.Scope == policy.Website
+	look := func(head []byte) {
+		if !checked {
+			return
+		}
+		from, known := livewirePages(q.Request, q.path, head)
+		if pages = from; !known {
+			pages = site.Check.Pages
+		}
+	}
 	select {
 	case f.slots <- struct{}{}:
-		matches, complete = now.engine.Inspect(r, client, host, f.config.BodyLimit, now.policy.Code, func() { <-f.slots })
+		matches, complete = now.engine.Inspect(q.Request, q.client, q.host, f.config.BodyLimit, now.policy.Code, look, func() { <-f.slots })
 	case <-time.After(patience):
 		// Flooding the filter must not be the way around it, nor may it stop the
 		// visitors: the exploits are still looked for, the other rules are not.
-		matches = engine.Exploits(r, nil)
+		matches = engine.Exploits(q.Request, nil)
+		if checked && q.Method == http.MethodPost && isLivewire(q.Request, q.path) {
+			pages = site.Check.Pages
+		}
 	}
 	if complete {
 		f.checked.Add(1)
 	} else {
 		f.unchecked.Add(1)
 	}
+	return matches, pages
+}
 
+// judge does what the site has chosen for the rules that were broken. doubts are
+// left to the browser check.
+func (f *Filter) judge(q request, now *state, site policy.Site, matches []engine.Match) (doubts []engine.Match, refused bool) {
 	var block *engine.Match
 	ban := false
-	watched := []engine.Match{}
+	watch := []engine.Match{}
 	for i, match := range matches {
-		switch site.Mode(match.Code, path) {
+		switch site.Mode(match.Code, q.path) {
 		case policy.Block:
-			bans := now.policy.Bans(match.Code, client)
+			bans := now.policy.Bans(match.Code, q.client)
 			if block == nil || (bans && !ban) {
 				block, ban = &matches[i], bans
 			}
+		case policy.Ask:
+			doubts = append(doubts, match)
 		case policy.Watch:
-			watched = append(watched, match)
+			watch = append(watch, match)
 		}
 	}
+	if (block != nil || len(doubts)+len(watch) > 0) && !now.policy.IsShared(q.client) {
+		f.visitors.doubt(q.client, time.Now())
+	}
 
-	e := event{client: client, site: siteID, host: host, method: r.Method, path: path}
 	if block != nil {
 		f.blocked.Add(1)
-		e.code, e.id, e.blocked, e.ban = block.Code, block.ID, true, ban
+		e := q.event(block.Code, blocked)
+		e.id, e.ban = block.ID, ban
 		f.log.write(e)
-		http.Error(w, "Forbidden", http.StatusForbidden)
-		return
+		return nil, true
 	}
-	if len(watched) > 0 {
+	if len(watch) > 0 {
 		f.watched.Add(1)
 	}
-	for _, match := range watched {
-		e.code, e.id = match.Code, match.ID
-		f.log.write(e)
-	}
-	pass(w)
+	f.report(q, watch, watched)
+	return doubts, false
 }
 
 func pass(w http.ResponseWriter) {
@@ -139,6 +192,7 @@ type Status struct {
 	Blocked       int64  `json:"blocked"`
 	Watched       int64  `json:"watched"`
 	Unchecked     int64  `json:"unchecked"`
+	Asked         int64  `json:"asked"`
 	DroppedLines  int64  `json:"dropped_lines"`
 }
 
@@ -156,6 +210,7 @@ func (f *Filter) Status() http.Handler {
 			Blocked:       f.blocked.Load(),
 			Watched:       f.watched.Load(),
 			Unchecked:     f.unchecked.Load(),
+			Asked:         f.asked.Load(),
 			DroppedLines:  f.log.Dropped(),
 		})
 	})

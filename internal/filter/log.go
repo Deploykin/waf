@@ -28,14 +28,37 @@ type Log struct {
 
 func NewLog(out io.Writer) *Log { return &Log{out: out, clients: map[string]int{}} }
 
+// What became of a request. The panel shows each of these in its own way.
+type outcome string
+
+const (
+	blocked   outcome = "block"
+	watched   outcome = "watch"
+	unchecked outcome = "check"
+	letIn     outcome = "pass"
+)
+
 type event struct {
 	client, site, host, code string
 	id                       int
-	blocked, ban             bool
+	outcome                  outcome
+	ban                      bool
 	method, path             string
 }
 
-func (l *Log) write(e event) {
+// The name of the browser check where a rule would be.
+const browser = "browser"
+
+// kept is a copy to hold on to: what came with a request keeps all of it in the memory.
+func (e event) kept() event {
+	e.client, e.site, e.host = strings.Clone(cut(e.client, 64)), strings.Clone(cut(e.site, 64)), strings.Clone(cut(e.host, 255))
+	e.method, e.path = strings.Clone(cut(e.method, 16)), strings.Clone(cut(e.path, 256))
+	return e
+}
+
+func (l *Log) write(e event) { l.repeat(e, 1) }
+
+func (l *Log) repeat(e event, times int) {
 	now := time.Now()
 	l.mu.Lock()
 	defer l.mu.Unlock()
@@ -51,17 +74,44 @@ func (l *Log) write(e event) {
 	l.written++
 	l.clients[e.client]++
 
-	action, status := "watch", "pass"
-	if e.blocked {
-		action, status = "block", "403"
+	l.line(e, times, now)
+}
+
+// append is for the events that are already counted together, so no limit cuts them.
+func (l *Log) append(e event, times int, now time.Time) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	l.line(e, times, now)
+}
+
+func (l *Log) line(e event, times int, now time.Time) {
+	status, ban, repeats := "pass", 0, ""
+	if e.outcome == blocked || e.outcome == unchecked {
+		status = "403"
 	}
-	ban := 0
 	if e.ban {
 		ban = 1
 	}
-	_, _ = fmt.Fprintf(l.out, "%s [%s] action=%s ban=%d site=%s host=%s rule=%s hit=%d status=%s %s\n",
-		word(e.client), now.UTC().Format(time.RFC3339), action, ban, word(e.site), word(e.host), e.code, e.id, status,
-		strconv.QuoteToASCII(e.method+" "+cut(e.path, 1024)))
+	if times > 1 {
+		repeats = " times=" + strconv.Itoa(times)
+	}
+	_, _ = fmt.Fprintf(l.out, "%s [%s] action=%s ban=%d site=%s host=%s rule=%s hit=%d status=%s%s %s\n",
+		word(e.client), now.UTC().Format(time.RFC3339), e.outcome, ban, word(e.site), word(e.host), e.code, e.id, status, repeats,
+		strconv.QuoteToASCII(cut(e.method, 16)+" "+cut(e.path, 1024)))
+}
+
+// tally writes how many visitors a page has checked since the last such line.
+func (l *Log) tally(p page, t tally, now time.Time) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	_, _ = fmt.Fprintf(l.out, "@tally [%s] site=%s auto=%d button=%d failed=%d %s\n",
+		now.UTC().Format(time.RFC3339), word(p.site), t.auto, t.button, t.failed, strconv.QuoteToASCII(p.path))
+}
+
+func (l *Log) drop() {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	l.dropped++
 }
 
 func (l *Log) Dropped() int64 {

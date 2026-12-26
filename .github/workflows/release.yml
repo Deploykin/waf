@@ -29,7 +29,8 @@ jobs:
       - name: Pick up new versions
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: |
-          go get -u github.com/corazawaf/coraza/v3@latest
+          # Without -u: Coraza does not build with the latest versions of everything it uses.
+          go get github.com/corazawaf/coraza/v3@latest
           go mod tidy
           go env GOVERSION > .go-version
 

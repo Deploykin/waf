@@ -17,6 +17,8 @@ type Mode string
 const (
 	Off   Mode = "off"
 	Watch Mode = "watch"
+	// Ask lets the request through once its sender has shown to be a browser.
+	Ask   Mode = "check"
 	Block Mode = "block"
 )
 
@@ -33,19 +35,26 @@ type Exception struct {
 type Site struct {
 	Modes map[string]Mode `json:"modes"`
 	Allow []Exception     `json:"allow"`
+	Check Check           `json:"check"`
 }
 
 type Policy struct {
-	Version  string          `json:"version"`
+	Version string `json:"version"`
+	// Key signs the passes of the browser check. Copies of a site behind a balancer
+	// share it, so a visitor passes the check once for all of them.
+	Key      string          `json:"key"`
 	Rules    map[string]Rule `json:"rules"`
 	Trusted  []string        `json:"trusted"`
 	NeverBan []string        `json:"never_ban"`
-	Default  Site            `json:"default"`
-	Sites    map[string]Site `json:"sites"`
+	// Own are the public addresses of the server: behind NAT it calls its sites from there.
+	Own     []string        `json:"own"`
+	Default Site            `json:"default"`
+	Sites   map[string]Site `json:"sites"`
 
 	codes    map[int]string
 	trusted  []netip.Prefix
 	neverBan []netip.Prefix
+	own      []netip.Prefix
 }
 
 func Load(file string) (*Policy, error) {
@@ -69,12 +78,14 @@ func Parse(raw []byte) (*Policy, error) {
 			p.codes[id] = code
 		}
 	}
-	for _, site := range append([]Site{p.Default}, values(p.Sites)...) {
-		for code, mode := range site.Modes {
-			if mode != Off && mode != Watch && mode != Block {
-				return nil, fmt.Errorf("policy: rule %s has unknown mode %q", code, mode)
-			}
+	if err := p.prepare(&p.Default); err != nil {
+		return nil, err
+	}
+	for id, site := range p.Sites {
+		if err := p.prepare(&site); err != nil {
+			return nil, err
 		}
+		p.Sites[id] = site
 	}
 	var err error
 	if p.trusted, err = prefixes(p.Trusted); err != nil {
@@ -83,7 +94,25 @@ func Parse(raw []byte) (*Policy, error) {
 	if p.neverBan, err = prefixes(p.NeverBan); err != nil {
 		return nil, err
 	}
+	if p.own, err = prefixes(p.Own); err != nil {
+		return nil, err
+	}
 	return p, nil
+}
+
+func (p *Policy) prepare(site *Site) error {
+	for code, mode := range site.Modes {
+		if mode != Off && mode != Watch && mode != Ask && mode != Block {
+			return fmt.Errorf("policy: rule %s has unknown mode %q", code, mode)
+		}
+	}
+	if err := site.Check.prepare(); err != nil {
+		return err
+	}
+	if site.Asks() && len(p.Key) < 32 {
+		return fmt.Errorf("policy: the browser check has no key")
+	}
+	return nil
 }
 
 // Site falls back to the server-wide choice: a site created a minute ago is
@@ -102,12 +131,30 @@ func (p *Policy) Code(id int) (string, bool) {
 
 func (p *Policy) IsTrusted(ip string) bool { return contains(p.trusted, ip) }
 
+func (p *Policy) IsOwn(ip string) bool { return contains(p.own, ip) }
+
+// IsShared reports an address many visitors come from: a balancer or a CDN edge.
+func (p *Policy) IsShared(ip string) bool { return contains(p.neverBan, ip) }
+
 // Bans tells whether a blocked request may cost its sender a ban.
 func (p *Policy) Bans(code, ip string) bool {
-	return p.Rules[code].Ban && !contains(p.neverBan, ip)
+	return p.Rules[code].Ban && !p.IsShared(ip)
 }
 
-// Idle reports that nothing is switched on here, so there is nothing to look for.
+// Asks reports that some visitors of the site have to pass the browser check.
+func (s Site) Asks() bool {
+	if s.Check.Scope != Nobody && s.Check.Scope != "" {
+		return true
+	}
+	for _, mode := range s.Modes {
+		if mode == Ask {
+			return true
+		}
+	}
+	return false
+}
+
+// Idle reports that every rule is off here, so there is nothing to look for.
 func (s Site) Idle() bool {
 	for _, mode := range s.Modes {
 		if mode != Off {
@@ -189,12 +236,4 @@ func contains(list []netip.Prefix, ip string) bool {
 		}
 	}
 	return false
-}
-
-func values(m map[string]Site) []Site {
-	out := make([]Site, 0, len(m))
-	for _, site := range m {
-		out = append(out, site)
-	}
-	return out
 }

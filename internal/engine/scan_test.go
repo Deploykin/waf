@@ -139,7 +139,7 @@ func TestHeavyBodiesAreAnsweredInTime(t *testing.T) {
 		started := time.Now()
 		r := build(t, request{Method: "POST", URI: "/livewire/update", Headers: map[string]string{"Content-Type": jsonType}, Body: `{"p":` + filler + `,` + tuple + `}`})
 		released := make(chan struct{})
-		matches, complete := e.Inspect(r, "203.0.113.5", "a.ru", limit, name, func() { close(released) })
+		matches, complete := e.Inspect(r, "203.0.113.5", "a.ru", limit, name, func([]byte) {}, func() { close(released) })
 		answered := time.Since(started)
 		<-released
 		t.Logf("%-10s answered in %v, rules done in %v, complete %v", title, answered.Round(time.Millisecond), time.Since(started).Round(time.Millisecond), complete)

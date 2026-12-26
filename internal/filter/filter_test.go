@@ -47,7 +47,7 @@ func (s stand) choose(t *testing.T, version, modes, sites string) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	policy := `{"version":"` + version + `","rules":` + string(rules) + `,"trusted":["198.51.100.7"],"never_ban":["10.0.0.0/8"],"default":{"modes":` + modes + `,"allow":[]},"sites":{` + sites + `}}`
+	policy := `{"version":"` + version + `","key":"0123456789abcdef0123456789abcdef","rules":` + string(rules) + `,"trusted":["198.51.100.7"],"never_ban":["10.0.0.0/8"],"own":["192.0.2.80"],"default":{"modes":` + modes + `,"allow":[]},"sites":{` + sites + `}}`
 	if err := os.WriteFile(filepath.Join(s.dir, "policy.json"), []byte(policy), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -187,17 +187,17 @@ func TestLogIsCutDuringAFlood(t *testing.T) {
 		time.Sleep(10 * time.Millisecond)
 	}
 	for range linesPerSecond {
-		log.write(event{client: "203.0.113.5", code: "livewire", method: "POST", path: "/"})
+		log.write(event{outcome: blocked, client: "203.0.113.5", code: "livewire", method: "POST", path: "/"})
 	}
 	if lines := strings.Count(out.String(), "\n"); lines != clientLinesPerSecond {
 		t.Errorf("%d lines from one client", lines)
 	}
-	log.write(event{client: "203.0.113.6", code: "livewire", method: "POST", path: "/"})
+	log.write(event{outcome: blocked, client: "203.0.113.6", code: "livewire", method: "POST", path: "/"})
 	if !strings.Contains(out.String(), "203.0.113.6 ") {
 		t.Error("one client hid another")
 	}
 	for i := range linesPerSecond * 2 {
-		log.write(event{client: "2001:db8::" + strconv.Itoa(i), code: "livewire", method: "POST", path: "/"})
+		log.write(event{outcome: blocked, client: "2001:db8::" + strconv.Itoa(i), code: "livewire", method: "POST", path: "/"})
 	}
 	if lines := strings.Count(out.String(), "\n"); lines != linesPerSecond {
 		t.Errorf("%d lines in all", lines)

@@ -60,9 +60,11 @@ func New(directives string) (*Engine, error) {
 // for the exploits. The scan comes first and never waits for the rules: a body
 // that takes them long must not carry an exploit through. complete is false
 // when the rules had no time to finish. release is called once they are done
-// with the memory, and that may be later than the answer.
-func (e *Engine) Inspect(r *http.Request, client, host string, limit int64, name func(id int) (string, bool), release func()) (matches []Match, complete bool) {
+// with the memory, and that may be later than the answer. look sees the same
+// first bytes and must not keep them.
+func (e *Engine) Inspect(r *http.Request, client, host string, limit int64, name func(id int) (string, bool), look func(head []byte), release func()) (matches []Match, complete bool) {
 	head, _ := io.ReadAll(io.LimitReader(r.Body, limit))
+	look(head)
 	matches = Exploits(r, head)
 
 	done := make(chan []types.MatchedRule, 1)

@@ -54,6 +54,13 @@ func main() {
 		log.Fatal(err)
 	}
 
+	counting, stop := context.WithCancel(context.Background())
+	counted := make(chan struct{})
+	go func() {
+		f.Run(counting)
+		close(counted)
+	}()
+
 	servers := []*http.Server{
 		serve(*listen, 0o660, f),
 		serve(*status, 0o600, f.Status()),
@@ -77,6 +84,8 @@ func main() {
 	for _, server := range servers {
 		_ = server.Shutdown(ctx)
 	}
+	stop()
+	<-counted
 }
 
 func serve(socket string, mode os.FileMode, handler http.Handler) *http.Server {
