@@ -14,7 +14,6 @@ import (
 	"time"
 
 	"github.com/corazawaf/coraza/v3"
-	"github.com/corazawaf/coraza/v3/types"
 )
 
 // Rules the scan of the body answers for, by the name the panel knows them under.
@@ -37,6 +36,8 @@ type Engine struct {
 type Match struct {
 	Code string
 	ID   int
+	// Found is empty for what only the scan of the body has seen.
+	Found Finding
 }
 
 func Load(file string) (*Engine, error) {
@@ -67,7 +68,7 @@ func (e *Engine) Inspect(r *http.Request, client, host string, limit int64, name
 	look(head)
 	matches = Exploits(r, head)
 
-	done := make(chan []types.MatchedRule, 1)
+	done := make(chan []Match, 1)
 	go func() {
 		defer release()
 		done <- e.run(r, client, host, head)
@@ -79,9 +80,10 @@ func (e *Engine) Inspect(r *http.Request, client, host string, limit int64, name
 	case <-timer.C:
 		return matches, false
 	case rules := <-done:
-		for _, rule := range rules {
-			if code, ok := name(rule.Rule().ID()); ok {
-				matches = add(matches, Match{Code: code, ID: rule.Rule().ID()})
+		for _, match := range rules {
+			if code, ok := name(match.ID); ok {
+				match.Code = code
+				matches = add(matches, match)
 			}
 		}
 	}
@@ -102,7 +104,7 @@ func add(matches []Match, match Match) []Match {
 	for i := range matches {
 		if matches[i].Code == match.Code {
 			if matches[i].ID == 0 {
-				matches[i].ID = match.ID
+				matches[i] = match
 			}
 			return matches
 		}
@@ -110,7 +112,7 @@ func add(matches []Match, match Match) []Match {
 	return append(matches, match)
 }
 
-func (e *Engine) run(r *http.Request, client, host string, body []byte) (matched []types.MatchedRule) {
+func (e *Engine) run(r *http.Request, client, host string, body []byte) (matched []Match) {
 	// A crash of the parser on odd input must not take the site down with it.
 	defer func() {
 		if recover() != nil {
@@ -134,5 +136,8 @@ func (e *Engine) run(r *http.Request, client, host string, body []byte) (matched
 	if _, _, err := tx.WriteRequestBody(body); err == nil {
 		_, _ = tx.ProcessRequestBody()
 	}
-	return tx.MatchedRules()
+	for _, rule := range tx.MatchedRules() {
+		matched = append(matched, Match{ID: rule.Rule().ID(), Found: find(r, rule)})
+	}
+	return matched
 }

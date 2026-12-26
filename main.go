@@ -25,6 +25,7 @@ func main() {
 	listen := flag.String("listen", "/run/deploykin-waf/check.sock", "socket nginx talks to")
 	status := flag.String("status", "/run/deploykin-waf/status.sock", "socket with the counters")
 	events := flag.String("log", "/var/log/deploykin-waf/events.log", "event log")
+	requests := flag.String("requests", "/var/log/deploykin-waf/requests.log", "whole requests, when the policy asks for them")
 	limit := flag.Int64("body-limit", 1<<20, "bytes of a body the rules see; the rest is only scanned for exploits")
 	check := flag.Bool("check", false, "check the rules and the policy, then exit")
 	showVersion := flag.Bool("version", false, "print the version and exit")
@@ -45,6 +46,7 @@ func main() {
 		return
 	}
 
+	config.RequestsFile = *requests
 	out, err := filter.OpenFile(*events, 20<<20)
 	if err != nil {
 		log.Fatal(err)

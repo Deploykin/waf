@@ -30,6 +30,21 @@ Search engines are recognised by the name of their address, checked both ways
 through DNS. Certificates, `robots.txt`, `manifest.json` and sitemaps are never
 checked, and neither are the requests a server sends to its own sites.
 
+## Requests in detail
+
+`events.log` has a line for every broken rule: who, when, which rule, method and
+path. With `details` in the policy the filter also keeps the request itself in
+`requests.log`, one JSON a line: the address with its query, the headers, the
+first 4 KB of the body, and where exactly each rule has matched.
+
+Only requests that broke a rule are kept. Secrets are cut out before anything is
+written: cookies, authorization and token headers, and fields named like a
+password, a token, a key or a code, at any depth of a query, a form, JSON or XML.
+Card numbers are recognised by their check digit in any field. Files are listed
+by name, without their contents. The rest of a request may still hold personal
+data, so the mode is off by default. No more than 20 requests a second are kept,
+5 from one address, and 20 MB in all; switching the mode off deletes them.
+
 ## Running
 
 `kill -HUP` reloads both; if either is broken, the previous ones stay in force.

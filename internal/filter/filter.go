@@ -2,6 +2,7 @@
 package filter
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"net/http"
@@ -24,7 +25,9 @@ const (
 
 type Config struct {
 	RulesFile, PolicyFile, Version string
-	BodyLimit                      int64
+	// RequestsFile is empty when there is nowhere to keep whole requests.
+	RequestsFile string
+	BodyLimit    int64
 }
 
 type state struct {
@@ -41,12 +44,13 @@ type Filter struct {
 	passes   passes
 	bots     *bots
 	visitors *visitors
+	requests *Requests
 
 	checked, blocked, watched, unchecked, asked atomic.Int64
 }
 
 func New(config Config, log *Log) (*Filter, error) {
-	f := &Filter{config: config, log: log, slots: make(chan struct{}, parallel), started: time.Now(), bots: newBots(), visitors: newVisitors(log)}
+	f := &Filter{config: config, log: log, requests: NewRequests(config.RequestsFile), slots: make(chan struct{}, parallel), started: time.Now(), bots: newBots(), visitors: newVisitors(log)}
 	return f, f.Reload()
 }
 
@@ -76,6 +80,9 @@ func (f *Filter) Reload() error {
 		return err
 	}
 	f.state.Store(&state{engine: rules, policy: chosen})
+	if f.config.RequestsFile != "" && !chosen.Details {
+		f.requests.Clear()
+	}
 	return nil
 }
 
@@ -90,6 +97,12 @@ func (f *Filter) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if now.policy.IsTrusted(q.client) {
 		pass(w)
 		return
+	}
+
+	if now.policy.Details && f.config.RequestsFile != "" {
+		q.draft = &draft{}
+		w = &witness{w, q.draft}
+		defer func() { f.requests.write(q) }()
 	}
 
 	pages := []string{}
@@ -114,6 +127,10 @@ func (f *Filter) inspect(q request, now *state, site policy.Site) (matches []eng
 	complete := false
 	checked := site.Check.Scope == policy.Pages || site.Check.Scope == policy.Website
 	look := func(head []byte) {
+		if q.draft != nil {
+			// The head goes back to the pool before the request is written down.
+			q.draft.head = bytes.Clone(head)
+		}
 		if !checked {
 			return
 		}
@@ -146,10 +163,11 @@ func (f *Filter) inspect(q request, now *state, site policy.Site) (matches []eng
 func (f *Filter) judge(q request, now *state, site policy.Site, matches []engine.Match) (doubts []engine.Match, refused bool) {
 	var block *engine.Match
 	ban := false
-	watch := []engine.Match{}
+	watch, blocks := []engine.Match{}, []engine.Match{}
 	for i, match := range matches {
 		switch site.Mode(match.Code, q.path) {
 		case policy.Block:
+			blocks = append(blocks, match)
 			bans := now.policy.Bans(match.Code, q.client)
 			if block == nil || (bans && !ban) {
 				block, ban = &matches[i], bans
@@ -169,6 +187,8 @@ func (f *Filter) judge(q request, now *state, site policy.Site, matches []engine
 		e := q.event(block.Code, blocked)
 		e.id, e.ban = block.ID, ban
 		f.log.write(e)
+		q.draft.note(blocked, blocks...)
+		q.draft.note(watched, append(doubts, watch...)...)
 		return nil, true
 	}
 	if len(watch) > 0 {

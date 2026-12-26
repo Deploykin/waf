@@ -47,7 +47,9 @@ type Policy struct {
 	Trusted  []string        `json:"trusted"`
 	NeverBan []string        `json:"never_ban"`
 	// Own are the public addresses of the server: behind NAT it calls its sites from there.
-	Own     []string        `json:"own"`
+	Own []string `json:"own"`
+	// Details asks to keep the requests that broke a rule, not only a line about each.
+	Details bool            `json:"details"`
 	Default Site            `json:"default"`
 	Sites   map[string]Site `json:"sites"`
 

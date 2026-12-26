@@ -32,6 +32,8 @@ type request struct {
 	own bool
 	// What nginx wants to know: whether the rules agree, and whether the sender is a browser.
 	rules, check bool
+	// Only in the detailed mode.
+	draft *draft
 }
 
 func read(r *http.Request) request {
@@ -191,6 +193,7 @@ func (f *Filter) report(q request, matches []engine.Match, what outcome) {
 		e := q.event(match.Code, what)
 		e.id = match.ID
 		f.log.write(e)
+		q.draft.note(what, match)
 	}
 }
 
@@ -219,6 +222,7 @@ func (f *Filter) ask(w http.ResponseWriter, q request, now *state, site policy.S
 	if len(doubts) > 0 {
 		e.code, e.id = doubts[0].Code, doubts[0].ID
 	}
+	q.draft.note(unchecked, doubts...)
 	// Browsers ask for it without cookies, so it says nothing about the visitor.
 	if len(doubts) > 0 || q.Header.Get("Sec-Fetch-Dest") != "manifest" {
 		f.visitors.asked(q.id(now.policy), page{q.site, checked}, e, button, at)

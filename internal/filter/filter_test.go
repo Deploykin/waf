@@ -34,7 +34,7 @@ func newStand(t *testing.T, sites string) stand {
 	}
 	s := stand{log: &bytes.Buffer{}, dir: dir}
 	s.choose(t, "v1", `{"livewire":"block","react-flight":"block","sqli":"watch"}`, sites)
-	s.Filter, err = New(Config{RulesFile: filepath.Join(dir, "rules.conf"), PolicyFile: filepath.Join(dir, "policy.json"), Version: "test", BodyLimit: 1 << 20}, NewLog(s.log))
+	s.Filter, err = New(Config{RulesFile: filepath.Join(dir, "rules.conf"), PolicyFile: filepath.Join(dir, "policy.json"), RequestsFile: filepath.Join(dir, "requests.log"), Version: "test", BodyLimit: 1 << 20}, NewLog(s.log))
 	if err != nil {
 		t.Fatal(err)
 	}

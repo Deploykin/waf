@@ -20,13 +20,38 @@ const (
 type Log struct {
 	mu      sync.Mutex
 	out     io.Writer
-	second  int64
-	written int
-	clients map[string]int
+	limits  limiter
 	dropped int64
 }
 
-func NewLog(out io.Writer) *Log { return &Log{out: out, clients: map[string]int{}} }
+func NewLog(out io.Writer) *Log {
+	return &Log{out: out, limits: newLimiter(linesPerSecond, clientLinesPerSecond)}
+}
+
+// limiter lets through so many a second, and only a part of them from one client.
+type limiter struct {
+	all, each int
+	second    int64
+	total     int
+	clients   map[string]int
+}
+
+func newLimiter(all, each int) limiter {
+	return limiter{all: all, each: each, clients: map[string]int{}}
+}
+
+func (l *limiter) allows(client string, now time.Time) bool {
+	if now.Unix() != l.second {
+		l.second, l.total = now.Unix(), 0
+		clear(l.clients)
+	}
+	if l.total >= l.all || l.clients[client] >= l.each {
+		return false
+	}
+	l.total++
+	l.clients[client]++
+	return true
+}
 
 // What became of a request. The panel shows each of these in its own way.
 type outcome string
@@ -63,17 +88,10 @@ func (l *Log) repeat(e event, times int) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 
-	if now.Unix() != l.second {
-		l.second, l.written = now.Unix(), 0
-		clear(l.clients)
-	}
-	if l.written >= linesPerSecond || l.clients[e.client] >= clientLinesPerSecond {
+	if !l.limits.allows(e.client, now) {
 		l.dropped++
 		return
 	}
-	l.written++
-	l.clients[e.client]++
-
 	l.line(e, times, now)
 }
 
