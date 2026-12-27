@@ -36,6 +36,7 @@ type Site struct {
 	Modes map[string]Mode `json:"modes"`
 	Allow []Exception     `json:"allow"`
 	Check Check           `json:"check"`
+	Limit Limit           `json:"limit"`
 }
 
 type Policy struct {
@@ -111,8 +112,12 @@ func (p *Policy) prepare(site *Site) error {
 	if err := site.Check.prepare(); err != nil {
 		return err
 	}
-	if site.Asks() && len(p.Key) < 32 {
-		return fmt.Errorf("policy: the browser check has no key")
+	if err := site.Limit.prepare(); err != nil {
+		return err
+	}
+	// Passes and probes are signed with it, and anybody could sign with an empty one.
+	if (site.Asks() || site.Limit.Active()) && len(p.Key) < 32 {
+		return fmt.Errorf("policy: the browser check and the limit need a key")
 	}
 	return nil
 }
@@ -145,7 +150,7 @@ func (p *Policy) Bans(code, ip string) bool {
 
 // Asks reports that some visitors of the site have to pass the browser check.
 func (s Site) Asks() bool {
-	if s.Check.Scope != Nobody && s.Check.Scope != "" {
+	if (s.Check.Scope != Nobody && s.Check.Scope != "") || s.Limit.Asks() {
 		return true
 	}
 	for _, mode := range s.Modes {

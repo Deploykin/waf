@@ -109,6 +109,11 @@ func (q request) opensPage() bool {
 	return q.Header.Get("X-Livewire-Navigate") != "" || strings.Contains(q.Header.Get("Accept"), "text/html")
 }
 
+// looksAhead is a page the browser asks for before anybody has opened it.
+func (q request) looksAhead() bool {
+	return strings.Contains(q.Header.Get("Sec-Purpose")+q.Header.Get("Purpose"), "prefetch")
+}
+
 func (q request) isRead() bool { return q.Method == http.MethodGet || q.Method == http.MethodHead }
 
 // standing is why a request needs no check, if it needs none.
@@ -204,16 +209,12 @@ func (q request) event(code string, what outcome) event {
 // ask answers with the check instead of the site.
 func (f *Filter) ask(w http.ResponseWriter, q request, now *state, site policy.Site, doubts []engine.Match, checked string, at time.Time) {
 	f.asked.Add(1)
-	// nginx takes an answer to a half-read body for a failure and goes on without the check.
-	_, _ = io.Copy(io.Discard, q.Body)
+	f.instead(w, q)
+	header := w.Header()
 	button := site.Check.Button || len(doubts) > 0 || f.visitors.isDoubtful(q.client, at)
 
-	header := w.Header()
-	header.Set("Cache-Control", "no-store")
-	header.Set("X-Robots-Tag", "noindex")
-
 	// The browser only looks ahead, there may be nobody to pass the check.
-	if strings.Contains(q.Header.Get("Sec-Purpose")+q.Header.Get("Purpose"), "prefetch") {
+	if q.looksAhead() {
 		http.Error(w, "Forbidden", http.StatusForbidden)
 		return
 	}
@@ -239,7 +240,7 @@ func (f *Filter) ask(w http.ResponseWriter, q request, now *state, site policy.S
 	}
 	switch {
 	case q.Header.Get("X-Inertia") != "":
-		header.Set("X-Inertia-Location", q.origin())
+		header.Set("X-Inertia-Location", q.sentFrom())
 		w.WriteHeader(http.StatusConflict)
 	case q.Header.Get("X-Livewire") != "":
 		// Livewire offers to reload the page on this one, and the reload shows the check.
@@ -249,8 +250,16 @@ func (f *Filter) ask(w http.ResponseWriter, q request, now *state, site policy.S
 	}
 }
 
-// origin is the page a background request was made from.
-func (q request) origin() string {
+// instead prepares an answer that is not from the site.
+func (f *Filter) instead(w http.ResponseWriter, q request) {
+	// nginx takes an answer to a half-read body for a failure and goes on to the site.
+	_, _ = io.Copy(io.Discard, q.Body)
+	w.Header().Set("Cache-Control", "no-store")
+	w.Header().Set("X-Robots-Tag", "noindex")
+}
+
+// sentFrom is the page a background request was made from.
+func (q request) sentFrom() string {
 	if q.isRead() {
 		return onSite(q.RequestURI)
 	}
@@ -264,13 +273,22 @@ func (q request) origin() string {
 func onSite(uri string) string { return "/" + strings.TrimLeft(uri, `/\`) }
 
 func (f *Filter) page(w http.ResponseWriter, q request, now *state, button bool, at time.Time) {
-	nonce := random(16)
-	state, lang, title := "run", "en", "Checking your browser"
+	state := "run"
 	if button {
 		state = "ask"
 	}
+	q.show(w, http.StatusForbidden, pageHTML, "Checking your browser", "Проверяем браузер",
+		"{{state}}", state,
+		"{{seed}}", newSeed(now.policy.Key, q.who(now.policy), button, at),
+	)
+}
+
+// show fills in a page of ours. The values are not escaped here, except for what the visitor has sent.
+func (q request) show(w http.ResponseWriter, status int, page, english, russian string, values ...string) {
+	nonce := random(16)
+	lang, title := "en", english
 	if speaksRussian(q.Header.Get("Accept-Language")) {
-		lang, title = "ru", "Проверяем браузер"
+		lang, title = "ru", russian
 	}
 	reload := "0"
 	if q.isRead() {
@@ -282,20 +300,18 @@ func (f *Filter) page(w http.ResponseWriter, q request, now *state, button bool,
 	header.Set("Content-Security-Policy", "default-src 'none'; script-src 'nonce-"+nonce+"'; style-src 'nonce-"+nonce+"'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'")
 	header.Set("X-Content-Type-Options", "nosniff")
 	header.Set("Referrer-Policy", "same-origin")
-	w.WriteHeader(http.StatusForbidden)
+	w.WriteHeader(status)
 	if q.Method == http.MethodHead {
 		return
 	}
-	_, _ = strings.NewReplacer(
+	_, _ = strings.NewReplacer(append(values,
 		"{{nonce}}", nonce,
 		"{{lang}}", lang,
 		"{{title}}", title,
-		"{{state}}", state,
 		"{{get}}", reload,
-		"{{seed}}", newSeed(now.policy.Key, q.who(now.policy), button, at),
 		"{{host}}", html.EscapeString(cut(q.host, 255)),
 		"{{code}}", html.EscapeString(code(q.client)),
-	).WriteString(w, pageHTML)
+	)...).WriteString(w, page)
 }
 
 func speaksRussian(accepted string) bool {
@@ -363,5 +379,6 @@ func (f *Filter) receive(w http.ResponseWriter, q request, now *state, site poli
 		http.SetCookie(w, q.newCookie(cookieOwed, "", -1))
 	}
 	f.visitors.passed(q.id(now.policy), q.site, button)
+	f.limits.solved(q.site, q.client, at)
 	_, _ = w.Write([]byte("{\"ok\":true}\n"))
 }

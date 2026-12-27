@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="{{lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>{{title}}</title>
+<noscript><meta http-equiv="refresh" content="{{left}}"></noscript>
+<style nonce="{{nonce}}">:root{--bg:#fafafa;--card:#fff;--line:#e5e5e5;--edge:#d4d4d4;--ink:#171717;--text:#525252;--muted:#8a8a8a;--grid:#1717170a;--seg:#ededed;--pick:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#0a0a0a;--card:#171717;--line:#262626;--edge:#404040;--ink:#fafafa;--text:#a3a3a3;--muted:#7d7d7d;--grid:#fafafa0a;--seg:#171717;--pick:#2e2e2e}}
+[lang=ru] [lang=en],[lang=en] [lang=ru]{display:none}
+*{margin:0;padding:0;box-sizing:border-box}
+html{min-height:100%;background:radial-gradient(#0000 20%,var(--bg) 70%) no-repeat,linear-gradient(90deg,var(--grid) 1px,#0000 0) 50%/4rem 4rem,linear-gradient(var(--grid) 1px,#0000 0) 50%/4rem 4rem,var(--bg)}
+body{min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:1.5rem 1rem;color:var(--text);font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center;-webkit-font-smoothing:antialiased}
+main{width:100%;max-width:26rem;margin:auto;padding:2.5rem 0 2rem}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.kin{display:block;width:5rem;margin:auto;color:var(--ink);overflow:visible}
+.e{fill:var(--bg);transform:translate(var(--x,0),var(--y,0));transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.e rect{transform-box:fill-box;transform-origin:50% 100%;animation:b 4.2s infinite}
+@keyframes b{0%,95%,to{transform:none}97%{transform:scaleY(.1)}}
+nav{position:fixed;top:1rem;right:1rem;display:flex;gap:2px;padding:3px;border-radius:8px;background:var(--seg)}
+nav button{padding:.125rem .5rem;border:0;border-radius:6px;background:none;color:var(--muted);font:500 12px/1.6 ui-monospace,Menlo,monospace}
+nav button:hover,[lang=ru] [data-lang=ru],[lang=en] [data-lang=en]{color:var(--ink)}
+[lang=ru] [data-lang=ru],[lang=en] [data-lang=en]{background:var(--pick);box-shadow:0 1px 2px #0000001f}
+.tag{display:inline-block;max-width:100%;margin-top:2rem;padding:.125rem .625rem;border:1px solid var(--line);border-radius:99px;background:var(--card);font:12px/1.6 ui-monospace,Menlo,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+h1{margin-top:1rem;color:var(--ink);font-size:1.5rem;font-weight:600;line-height:1.25;letter-spacing:-.02em;text-wrap:balance}
+.t{margin-top:.5rem;font-size:14px;text-wrap:pretty}
+.again{height:2.5rem;padding:0 1.125rem;border:0;border-radius:9px;background:var(--ink);color:var(--card);font-size:14px;font-weight:500}
+.code{margin-top:1rem;color:var(--muted);font:12px/1.6 ui-monospace,Menlo,monospace}
+footer{font-size:12px;color:var(--muted)}
+footer a{color:inherit;text-decoration:none}
+footer a:hover{color:var(--ink)}
+@media (prefers-reduced-motion:reduce){.e,.e rect{animation:none;transition:none}}
+.slot{min-height:4rem;margin-top:1.25rem}
+.left{width:12rem;height:3px;margin:auto;border-radius:3px;background:var(--line);overflow:hidden}
+.left i{display:block;height:100%;border-radius:3px;background:var(--ink);transform-origin:0 50%;animation:left {{left}}s linear both}
+@keyframes left{to{transform:scaleX(0)}}
+.code b{font-weight:500;color:var(--text);font-variant-numeric:tabular-nums}
+[hidden]{display:none}</style>
+</head>
+<body data-left="{{left}}" data-get="{{get}}">
+<nav aria-label="Language"><button type="button" data-lang="ru" title="Русский">RU</button><button type="button" data-lang="en" title="English">EN</button></nav>
+<main>
+<svg class="kin" viewBox="0 0 84 72" aria-hidden="true"><rect width="84" height="72" rx="18" fill="currentColor"/><g class="e"><rect x="24" y="24" width="12" height="24" rx="1.5"/><rect x="48" y="24" width="12" height="24" rx="1.5"/></g></svg>
+<div class="tag">{{host}}</div>
+<h1><span lang="ru">Слишком много запросов</span><span lang="en">Too many requests</span></h1>
+<div class="t">
+<p><span lang="ru">Они идут с вашего адреса, но, возможно, не от вас: у офиса и мобильной сети адрес один на всех.</span><span lang="en">They come from your address, though maybe not from you: an office or a mobile network shares one address.</span></p>
+<p class="page"><span lang="ru">Подождите, сайт откроется сам.</span><span lang="en">Wait a little, the site will open by itself.</span></p>
+<p class="form" hidden><span lang="ru">Форма не отправлена. Подождите, вернитесь назад и отправьте её ещё раз.</span><span lang="en">The form was not sent. Wait a little, go back and send it again.</span></p>
+</div>
+<div class="slot">
+<div class="wait"><div class="left"><i></i></div></div>
+<button class="again" type="button" hidden><span lang="ru">Вернуться назад</span><span lang="en">Go back</span></button>
+<p class="code"><span class="wait"><span lang="ru">осталось <b></b>, </span><span lang="en"><b></b> left, </span></span><span lang="ru">код </span><span lang="en">code </span>{{code}}</p>
+</div>
+</main>
+<footer><a href="https://deploykin.com" rel="noopener"><span lang="ru">Защита Deploykin</span><span lang="en">Protected by Deploykin</span></a></footer>
+<script nonce="{{nonce}}">
+(function () {
+    var d = document, root = d.documentElement, given = d.body.dataset, form = given.get !== '1';
+    var all = function (what, run) { Array.prototype.forEach.call(d.querySelectorAll(what), run); };
+    all('[data-lang]', function (b) { b.addEventListener('click', function () { root.lang = b.dataset.lang; }); });
+    all('.page', function (p) { p.hidden = form; });
+    all('.form', function (p) { p.hidden = !form; });
+
+    // By the clock: timers of a page in the background are slowed down.
+    var until = Date.now() + given.left * 1000, timer;
+    var tick = function () {
+        var left = Math.max(0, Math.ceil((until - Date.now()) / 1000)), long = left > 90;
+        all('.wait b', function (b) {
+            var ru = b.parentNode.lang === 'ru';
+            b.textContent = long ? Math.ceil(left / 60) + (ru ? ' мин' : ' min') : left + (ru ? ' с' : ' s');
+        });
+        if (left > 0) { return; }
+        clearInterval(timer);
+        if (form) {
+            all('.wait', function (w) { w.hidden = true; });
+            d.querySelector('.again').hidden = false;
+        } else if (!given.preview) {
+            location.reload();
+        } else {
+            until = Date.now() + given.left * 1000;
+            timer = setInterval(tick, 250);
+        }
+    };
+    d.querySelector('.again').addEventListener('click', function () { history.back(); });
+    timer = setInterval(tick, 250);
+    tick();
+})();
+</script>
+</body>
+</html>

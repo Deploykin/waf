@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"runtime/debug"
+	"slices"
 	"strings"
 	"sync/atomic"
 	"time"
@@ -45,12 +46,13 @@ type Filter struct {
 	bots     *bots
 	visitors *visitors
 	requests *Requests
+	limits   *limits
 
-	checked, blocked, watched, unchecked, asked atomic.Int64
+	checked, blocked, watched, unchecked, asked, limited atomic.Int64
 }
 
 func New(config Config, log *Log) (*Filter, error) {
-	f := &Filter{config: config, log: log, requests: NewRequests(config.RequestsFile), slots: make(chan struct{}, parallel), started: time.Now(), bots: newBots(), visitors: newVisitors(log)}
+	f := &Filter{config: config, log: log, requests: NewRequests(config.RequestsFile), slots: make(chan struct{}, parallel), started: time.Now(), bots: newBots(), visitors: newVisitors(log), limits: newLimits(log)}
 	return f, f.Reload()
 }
 
@@ -62,9 +64,11 @@ func (f *Filter) Run(ctx context.Context) {
 		select {
 		case <-ctx.Done():
 			f.visitors.close()
+			f.limits.finish(time.Now())
 			return
 		case now := <-ticker.C:
 			f.visitors.sweep(now, f.state.Load().policy.IsShared)
+			f.limits.sweep(now)
 		}
 	}
 }
@@ -99,6 +103,12 @@ func (f *Filter) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// First of all: a flood must not cost more than a look at who it is from.
+	counted := q.check && site.Limit.Covers(q.path)
+	if counted && f.stops(w, q, now, site) {
+		return
+	}
+
 	if now.policy.Details && f.config.RequestsFile != "" {
 		q.draft = &draft{}
 		w = &witness{w, q.draft}
@@ -112,31 +122,51 @@ func (f *Filter) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	var doubts []engine.Match
 	if q.rules && (!site.Idle() || site.Asks()) {
 		matches, from := f.inspect(q, now, site)
-		pages = append(pages, from...)
+		pages = append(pages, from.checked(site.Check)...)
 		refused := false
 		if doubts, refused = f.judge(q, now, site, matches); refused {
 			http.Error(w, "Forbidden", http.StatusForbidden)
+			return
+		}
+		if !counted && from.limited(site.Limit) && f.stops(w, q, now, site) {
 			return
 		}
 	}
 	f.decide(w, q, now, site, doubts, pages)
 }
 
-// inspect shows the request to the rules, and names the pages a Livewire request came from.
-func (f *Filter) inspect(q request, now *state, site policy.Site) (matches []engine.Match, pages []string) {
+// origin is the pages a Livewire request was made from. An unclear one may be from any of them.
+type origin struct {
+	pages   []string
+	unclear bool
+}
+
+func (o origin) checked(check policy.Check) []string {
+	if o.unclear {
+		return check.Pages
+	}
+	return o.pages
+}
+
+func (o origin) limited(limit policy.Limit) bool {
+	if limit.Scope != policy.Pages {
+		return false
+	}
+	return o.unclear || slices.ContainsFunc(o.pages, limit.Covers)
+}
+
+// inspect shows the request to the rules, and tells what pages a Livewire request came from.
+func (f *Filter) inspect(q request, now *state, site policy.Site) (matches []engine.Match, from origin) {
 	complete := false
-	checked := site.Check.Scope == policy.Pages || site.Check.Scope == policy.Website
+	matters := site.Check.Scope == policy.Pages || site.Check.Scope == policy.Website || site.Limit.Scope == policy.Pages
 	look := func(head []byte) {
 		if q.draft != nil {
 			// The head goes back to the pool before the request is written down.
 			q.draft.head = bytes.Clone(head)
 		}
-		if !checked {
-			return
-		}
-		from, known := livewirePages(q.Request, q.path, head)
-		if pages = from; !known {
-			pages = site.Check.Pages
+		if matters {
+			pages, known := livewirePages(q.Request, q.path, head)
+			from = origin{pages, !known}
 		}
 	}
 	select {
@@ -146,16 +176,14 @@ func (f *Filter) inspect(q request, now *state, site policy.Site) (matches []eng
 		// Flooding the filter must not be the way around it, nor may it stop the
 		// visitors: the exploits are still looked for, the other rules are not.
 		matches = engine.Exploits(q.Request, nil)
-		if checked && q.Method == http.MethodPost && isLivewire(q.Request, q.path) {
-			pages = site.Check.Pages
-		}
+		from.unclear = matters && q.Method == http.MethodPost && isLivewire(q.Request, q.path)
 	}
 	if complete {
 		f.checked.Add(1)
 	} else {
 		f.unchecked.Add(1)
 	}
-	return matches, pages
+	return matches, from
 }
 
 // judge does what the site has chosen for the rules that were broken. doubts are
@@ -213,13 +241,19 @@ type Status struct {
 	Watched       int64  `json:"watched"`
 	Unchecked     int64  `json:"unchecked"`
 	Asked         int64  `json:"asked"`
+	Limited       int64  `json:"limited"`
 	DroppedLines  int64  `json:"dropped_lines"`
 }
 
+// Status answers on a socket of its own. /limit?site= tells what goes on at a site right now.
 func (f *Filter) Status() http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		now := f.state.Load()
 		w.Header().Set("Content-Type", "application/json")
+		if r.URL.Path == "/limit" {
+			_ = json.NewEncoder(w).Encode(f.limits.live(r.URL.Query().Get("site"), time.Now()))
+			return
+		}
 		_ = json.NewEncoder(w).Encode(Status{
 			Version:       f.config.Version,
 			Coraza:        CorazaVersion(),
@@ -231,6 +265,7 @@ func (f *Filter) Status() http.Handler {
 			Watched:       f.watched.Load(),
 			Unchecked:     f.unchecked.Load(),
 			Asked:         f.asked.Load(),
+			Limited:       f.limited.Load(),
 			DroppedLines:  f.log.Dropped(),
 		})
 	})

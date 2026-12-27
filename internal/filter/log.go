@@ -1,6 +1,7 @@
 package filter
 
 import (
+	"encoding/json"
 	"fmt"
 	"io"
 	"strconv"
@@ -61,6 +62,7 @@ const (
 	watched   outcome = "watch"
 	unchecked outcome = "check"
 	letIn     outcome = "pass"
+	banned    outcome = "ban"
 )
 
 type event struct {
@@ -107,6 +109,9 @@ func (l *Log) line(e event, times int, now time.Time) {
 	if e.outcome == blocked || e.outcome == unchecked {
 		status = "403"
 	}
+	if e.outcome == banned {
+		status = "429"
+	}
 	if e.ban {
 		ban = 1
 	}
@@ -124,6 +129,17 @@ func (l *Log) tally(p page, t tally, now time.Time) {
 	defer l.mu.Unlock()
 	_, _ = fmt.Fprintf(l.out, "@tally [%s] site=%s auto=%d button=%d failed=%d %s\n",
 		now.UTC().Format(time.RFC3339), word(p.site), t.auto, t.button, t.failed, strconv.QuoteToASCII(p.path))
+}
+
+// record writes what the panel shows as it is: who went over the limit, and how many requests came.
+func (l *Log) record(kind string, value any, now time.Time) {
+	line, err := json.Marshal(value)
+	if err != nil {
+		return
+	}
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	_, _ = fmt.Fprintf(l.out, "@%s [%s] %s\n", kind, now.UTC().Format(time.RFC3339), line)
 }
 
 func (l *Log) drop() {

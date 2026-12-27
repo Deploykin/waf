@@ -30,6 +30,33 @@ Search engines are recognised by the name of their address, checked both ways
 through DNS. Certificates, `robots.txt`, `manifest.json` and sitemaps are never
 checked, and neither are the requests a server sends to its own sites.
 
+## Frequent requests
+
+A site may have a limit of requests from one address: so many a second, a minute
+or an hour, and a reserve for a page that asks for many things at once. The
+requests are counted before the rules see them, so a refusal costs little.
+Whoever goes over the limit climbs a ladder:
+
+1. the browser check; the one who passes it is counted apart from the neighbours
+   behind the same address;
+2. an answer 429 with the time to wait;
+3. a line for Fail2Ban after 100 refusals in ten minutes, if the site asks for it.
+
+In the `watch` mode everybody gets through, and the log tells what would have
+happened. Files, search engines, trusted addresses and the server itself are not
+counted. Neither are the addresses of balancers and CDNs: a limit on them would
+stop all of their visitors, so nginx has to know the real address.
+
+`events.log` gets two more kinds of lines with JSON: `@limit` about an address
+over the limit and `@flow` about how many requests a site has had. What goes on
+right now is told by the status socket:
+
+```
+curl --unix-socket /run/deploykin-waf/status.sock 'http://status/limit?site=ID'
+```
+
+This is no protection from a DDoS that fills the channel of the server.
+
 ## Requests in detail
 
 `events.log` has a line for every broken rule: who, when, which rule, method and

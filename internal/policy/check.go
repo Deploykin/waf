@@ -80,15 +80,7 @@ func (c *Check) Page(cleanPath string, now time.Time) (string, bool) {
 
 // Skips reports a path nobody is checked on: its clients are not browsers.
 func (c *Check) Skips(cleanPath string) bool {
-	if open.MatchString(cleanPath) {
-		return true
-	}
-	for _, path := range c.skip {
-		if path.MatchString(cleanPath) {
-			return true
-		}
-	}
-	return false
+	return open.MatchString(cleanPath) || anyMatches(c.skip, cleanPath)
 }
 
 // pagePattern takes in the other addresses of the same page: /login/, /index.php/login
