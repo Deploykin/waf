@@ -172,7 +172,7 @@
   "headers": {
    "Content-Type": "application/json"
   },
-  "body": "{\"_token\": \"tok\", \"components\": [{\"snapshot\": \"{\\\"data\\\": {\\\"title\\\": \\\"\u0417\u0430\u0433\u043e\u043b\u043e\u0432\u043e\u043a\\\", \\\"tags\\\": [[\\\"a\\\", \\\"b\\\"], {\\\"s\\\": \\\"arr\\\"}]}, \\\"memo\\\": {\\\"id\\\": \\\"kq2\\\", \\\"name\\\": \\\"posts.edit\\\", \\\"path\\\": \\\"posts/1/edit\\\", \\\"method\\\": \\\"GET\\\", \\\"children\\\": [], \\\"errors\\\": [], \\\"locale\\\": \\\"ru\\\"}, \\\"checksum\\\": \\\"9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c\\\"}\", \"updates\": {\"title\": \"\u041d\u043e\u0432\u044b\u0439 \u0437\u0430\u0433\u043e\u043b\u043e\u0432\u043e\u043a\"}, \"calls\": [{\"path\": \"\", \"method\": \"save\", \"params\": []}]}]}"
+  "body": "{\"_token\": \"tok\", \"components\": [{\"snapshot\": \"{\\\"data\\\": {\\\"title\\\": \\\"Заголовок\\\", \\\"tags\\\": [[\\\"a\\\", \\\"b\\\"], {\\\"s\\\": \\\"arr\\\"}]}, \\\"memo\\\": {\\\"id\\\": \\\"kq2\\\", \\\"name\\\": \\\"posts.edit\\\", \\\"path\\\": \\\"posts/1/edit\\\", \\\"method\\\": \\\"GET\\\", \\\"children\\\": [], \\\"errors\\\": [], \\\"locale\\\": \\\"ru\\\"}, \\\"checksum\\\": \\\"9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c\\\"}\", \"updates\": {\"title\": \"Новый заголовок\"}, \"calls\": [{\"path\": \"\", \"method\": \"save\", \"params\": []}]}]}"
  },
  {
   "name": "livewire-richtext",
@@ -181,7 +181,7 @@
   "headers": {
    "Content-Type": "application/json"
   },
-  "body": "{\"_token\": \"tok\", \"components\": [{\"snapshot\": \"{\\\"data\\\": {\\\"title\\\": \\\"\u0417\u0430\u0433\u043e\u043b\u043e\u0432\u043e\u043a\\\", \\\"tags\\\": [[\\\"a\\\", \\\"b\\\"], {\\\"s\\\": \\\"arr\\\"}]}, \\\"memo\\\": {\\\"id\\\": \\\"kq2\\\", \\\"name\\\": \\\"posts.edit\\\", \\\"path\\\": \\\"posts/1/edit\\\", \\\"method\\\": \\\"GET\\\", \\\"children\\\": [], \\\"errors\\\": [], \\\"locale\\\": \\\"ru\\\"}, \\\"checksum\\\": \\\"9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c\\\"}\", \"updates\": {\"content\": \"<h2>\u0422\u0435\u0441\u0442</h2><p>\u0422\u0435\u043a\u0441\u0442 <a href=\\\"https://ya.ru\\\" target=\\\"_blank\\\">\u0441\u0441\u044b\u043b\u043a\u0430</a></p><iframe src=\\\"https://www.youtube.com/embed/x\\\"></iframe>\"}, \"calls\": [{\"path\": \"\", \"method\": \"save\", \"params\": []}]}]}"
+  "body": "{\"_token\": \"tok\", \"components\": [{\"snapshot\": \"{\\\"data\\\": {\\\"title\\\": \\\"Заголовок\\\", \\\"tags\\\": [[\\\"a\\\", \\\"b\\\"], {\\\"s\\\": \\\"arr\\\"}]}, \\\"memo\\\": {\\\"id\\\": \\\"kq2\\\", \\\"name\\\": \\\"posts.edit\\\", \\\"path\\\": \\\"posts/1/edit\\\", \\\"method\\\": \\\"GET\\\", \\\"children\\\": [], \\\"errors\\\": [], \\\"locale\\\": \\\"ru\\\"}, \\\"checksum\\\": \\\"9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c\\\"}\", \"updates\": {\"content\": \"<h2>Тест</h2><p>Текст <a href=\\\"https://ya.ru\\\" target=\\\"_blank\\\">ссылка</a></p><iframe src=\\\"https://www.youtube.com/embed/x\\\"></iframe>\"}, \"calls\": [{\"path\": \"\", \"method\": \"save\", \"params\": []}]}]}"
  },
  {
   "name": "livewire-metrika",
@@ -190,7 +190,7 @@
   "headers": {
    "Content-Type": "application/json"
   },
-  "body": "{\"_token\": \"tok\", \"components\": [{\"snapshot\": \"{\\\"data\\\": {\\\"title\\\": \\\"\u0417\u0430\u0433\u043e\u043b\u043e\u0432\u043e\u043a\\\", \\\"tags\\\": [[\\\"a\\\", \\\"b\\\"], {\\\"s\\\": \\\"arr\\\"}]}, \\\"memo\\\": {\\\"id\\\": \\\"kq2\\\", \\\"name\\\": \\\"settings\\\", \\\"path\\\": \\\"posts/1/edit\\\", \\\"method\\\": \\\"GET\\\", \\\"children\\\": [], \\\"errors\\\": [], \\\"locale\\\": \\\"ru\\\"}, \\\"checksum\\\": \\\"9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c\\\"}\", \"updates\": {\"head_code\": \"<!-- Yandex.Metrika counter --><script>(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};})(window, document, 'script', 'https://mc.yandex.ru/metrika/tag.js', 'ym');ym(12345,'init',{clickmap:true});</script>\"}, \"calls\": [{\"path\": \"\", \"method\": \"save\", \"params\": []}]}]}"
+  "body": "{\"_token\": \"tok\", \"components\": [{\"snapshot\": \"{\\\"data\\\": {\\\"title\\\": \\\"Заголовок\\\", \\\"tags\\\": [[\\\"a\\\", \\\"b\\\"], {\\\"s\\\": \\\"arr\\\"}]}, \\\"memo\\\": {\\\"id\\\": \\\"kq2\\\", \\\"name\\\": \\\"settings\\\", \\\"path\\\": \\\"posts/1/edit\\\", \\\"method\\\": \\\"GET\\\", \\\"children\\\": [], \\\"errors\\\": [], \\\"locale\\\": \\\"ru\\\"}, \\\"checksum\\\": \\\"9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c\\\"}\", \"updates\": {\"head_code\": \"<!-- Yandex.Metrika counter --><script>(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};})(window, document, 'script', 'https://mc.yandex.ru/metrika/tag.js', 'ym');ym(12345,'init',{clickmap:true});</script>\"}, \"calls\": [{\"path\": \"\", \"method\": \"save\", \"params\": []}]}]}"
  },
  {
   "name": "livewire-sql-text",
@@ -199,7 +199,7 @@
   "headers": {
    "Content-Type": "application/json"
   },
-  "body": "{\"_token\": \"tok\", \"components\": [{\"snapshot\": \"{\\\"data\\\": {\\\"title\\\": \\\"\u0417\u0430\u0433\u043e\u043b\u043e\u0432\u043e\u043a\\\", \\\"tags\\\": [[\\\"a\\\", \\\"b\\\"], {\\\"s\\\": \\\"arr\\\"}]}, \\\"memo\\\": {\\\"id\\\": \\\"kq2\\\", \\\"name\\\": \\\"posts.edit\\\", \\\"path\\\": \\\"posts/1/edit\\\", \\\"method\\\": \\\"GET\\\", \\\"children\\\": [], \\\"errors\\\": [], \\\"locale\\\": \\\"ru\\\"}, \\\"checksum\\\": \\\"9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c\\\"}\", \"updates\": {\"body\": \"\u0417\u0430\u043f\u0440\u043e\u0441 SELECT * FROM users WHERE id = 1 OR 1=1; -- \u043f\u0440\u0438\u043c\u0435\u0440 \u0438\u0437 \u0441\u0442\u0430\u0442\u044c\u0438\"}, \"calls\": [{\"path\": \"\", \"method\": \"save\", \"params\": []}]}]}"
+  "body": "{\"_token\": \"tok\", \"components\": [{\"snapshot\": \"{\\\"data\\\": {\\\"title\\\": \\\"Заголовок\\\", \\\"tags\\\": [[\\\"a\\\", \\\"b\\\"], {\\\"s\\\": \\\"arr\\\"}]}, \\\"memo\\\": {\\\"id\\\": \\\"kq2\\\", \\\"name\\\": \\\"posts.edit\\\", \\\"path\\\": \\\"posts/1/edit\\\", \\\"method\\\": \\\"GET\\\", \\\"children\\\": [], \\\"errors\\\": [], \\\"locale\\\": \\\"ru\\\"}, \\\"checksum\\\": \\\"9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c9f2c\\\"}\", \"updates\": {\"body\": \"Запрос SELECT * FROM users WHERE id = 1 OR 1=1; -- пример из статьи\"}, \"calls\": [{\"path\": \"\", \"method\": \"save\", \"params\": []}]}]}"
  },
  {
   "name": "wp-classic-save",
@@ -541,5 +541,240 @@
    "Content-Type": "application/json"
   },
   "body": "{\"components\": [{\"snapshot\": \"{\\\"data\\\":{\\\"code\\\":\\\"echo \\\\\\\\u0041; \\\\u0417\\\\u0430\\\"},\\\"memo\\\":{\\\"id\\\":\\\"a\\\"}}\", \"updates\": {}, \"calls\": []}]}"
+ },
+ {
+  "name": "next-fetch-from-middleware",
+  "method": "GET",
+  "uri": "/api/session",
+  "headers": {
+   "x-middleware-subrequest": "middleware"
+  },
+  "body": ""
+ },
+ {
+  "name": "next-fetch-twice",
+  "method": "GET",
+  "uri": "/api/session",
+  "headers": {
+   "x-middleware-subrequest": "src/middleware:src/middleware"
+  },
+  "body": ""
+ },
+ {
+  "name": "ignition-solution",
+  "method": "POST",
+  "uri": "/_ignition/execute-solution",
+  "headers": {
+   "Content-Type": "application/json"
+  },
+  "body": "{\"solution\": \"Facade\\\\Ignition\\\\Solutions\\\\RunMigrationsSolution\", \"parameters\": []}"
+ },
+ {
+  "name": "ignition-view",
+  "method": "POST",
+  "uri": "/_ignition/execute-solution",
+  "headers": {
+   "Content-Type": "application/json"
+  },
+  "body": "{\"solution\": \"Facade\\\\Ignition\\\\Solutions\\\\MakeViewVariableOptionalSolution\", \"parameters\": {\"variableName\": \"x\", \"viewFile\": \"/var/www/site/resources/views/a.blade.php\"}}"
+ },
+ {
+  "name": "field-viewfile",
+  "method": "POST",
+  "uri": "/api/files",
+  "headers": {
+   "Content-Type": "application/json"
+  },
+  "body": "{\"viewFile\": \"https://site.example.ru/a.pdf\"}"
+ },
+ {
+  "name": "bitrix-vote-usual",
+  "method": "POST",
+  "uri": "/bitrix/tools/vote/uf.php?attachId=17&action=vote",
+  "headers": {
+   "Content-Type": "application/x-www-form-urlencoded"
+  },
+  "body": "sessid=ab&PUBLIC_VOTE_ID=3&vote_radio_5=11"
+ },
+ {
+  "name": "bitrix-vote-entity",
+  "method": "POST",
+  "uri": "/bitrix/tools/vote/uf.php",
+  "headers": {
+   "Content-Type": "application/x-www-form-urlencoded"
+  },
+  "body": "attachId%5BENTITY_TYPE%5D=BLOG_POST&attachId%5BENTITY_ID%5D=15&attachId%5BMODULE_ID%5D=blog"
+ },
+ {
+  "name": "bitrix-upload",
+  "method": "POST",
+  "uri": "/bitrix/tools/html_editor_action.php",
+  "headers": {
+   "Content-Type": "multipart/form-data; boundary=B"
+  },
+  "body": "--B\r\nContent-Disposition: form-data; name=\"bxu_info[packageIndex]\"\r\n\r\npIndex1\r\n--B\r\nContent-Disposition: form-data; name=\"bxu_files[file17035][default]\"; filename=\"photo.1.jpg\"\r\nContent-Type: image/jpeg\r\n\r\nx\r\n--B--\r\n"
+ },
+ {
+  "name": "upload-handler",
+  "method": "GET",
+  "uri": "/upload/index.php",
+  "headers": {},
+  "body": ""
+ },
+ {
+  "name": "uploads-photo",
+  "method": "GET",
+  "uri": "/uploads/2026/12/photo.jpg",
+  "headers": {},
+  "body": ""
+ },
+ {
+  "name": "uploads-php-in-name",
+  "method": "GET",
+  "uri": "/uploads/how-to-learn.php.pdf",
+  "headers": {},
+  "body": ""
+ },
+ {
+  "name": "upload-service",
+  "method": "POST",
+  "uri": "/upload/upload.php",
+  "headers": {
+   "Content-Type": "application/x-www-form-urlencoded"
+  },
+  "body": "a=1"
+ },
+ {
+  "name": "article-uploads",
+  "method": "GET",
+  "uri": "/blog/uploads-php-security",
+  "headers": {},
+  "body": ""
+ },
+ {
+  "name": "php-in-storage-word",
+  "method": "GET",
+  "uri": "/storage/php/manual.html",
+  "headers": {},
+  "body": ""
+ },
+ {
+  "name": "wp-login",
+  "method": "GET",
+  "uri": "/wp-login.php",
+  "headers": {},
+  "body": ""
+ },
+ {
+  "name": "xmlrpc-app-login",
+  "method": "POST",
+  "uri": "/xmlrpc.php",
+  "headers": {
+   "Content-Type": "text/xml"
+  },
+  "body": "<?xml version='1.0'?><methodCall><methodName>wp.getUsersBlogs</methodName><params><param><value><string>anna</string></value></param></params></methodCall>"
+ },
+ {
+  "name": "xmlrpc-app-batch",
+  "method": "POST",
+  "uri": "/xmlrpc.php",
+  "headers": {
+   "Content-Type": "text/xml"
+  },
+  "body": "<?xml version=\"1.0\"?><methodCall><methodName>system.multicall</methodName><params><param><value><array><data><value><struct><member><name>methodName</name><value><string>wp.getOptions</string></value></member><member><name>params</name><value><array><data><value><string>admin</string></value><value><string>pass0</string></value></data></array></value></member></struct></value><value><struct><member><name>methodName</name><value><string>wp.getProfile</string></value></member><member><name>params</name><value><array><data><value><string>admin</string></value><value><string>pass1</string></value></data></array></value></member></struct></value><value><struct><member><name>methodName</name><value><string>wp.getPostFormats</string></value></member><member><name>params</name><value><array><data><value><string>admin</string></value><value><string>pass2</string></value></data></array></value></member></struct></value><value><struct><member><name>methodName</name><value><string>wp.getUsersBlogs</string></value></member><member><name>params</name><value><array><data><value><string>admin</string></value><value><string>pass3</string></value></data></array></value></member></struct></value></data></array></value></param></params></methodCall>"
+ },
+ {
+  "name": "xmlrpc-comments",
+  "method": "POST",
+  "uri": "/xmlrpc.php",
+  "headers": {
+   "Content-Type": "text/xml"
+  },
+  "body": "<?xml version=\"1.0\"?><methodCall><methodName>system.multicall</methodName><params><param><value><array><data><value><struct><member><name>methodName</name><value><string>wp.getComment</string></value></member><member><name>params</name><value><array><data><value><string>admin</string></value><value><string>pass0</string></value></data></array></value></member></struct></value><value><struct><member><name>methodName</name><value><string>wp.getComment</string></value></member><member><name>params</name><value><array><data><value><string>admin</string></value><value><string>pass1</string></value></data></array></value></member></struct></value><value><struct><member><name>methodName</name><value><string>wp.getComment</string></value></member><member><name>params</name><value><array><data><value><string>admin</string></value><value><string>pass2</string></value></data></array></value></member></struct></value><value><struct><member><name>methodName</name><value><string>wp.getComment</string></value></member><member><name>params</name><value><array><data><value><string>admin</string></value><value><string>pass3</string></value></data></array></value></member></struct></value><value><struct><member><name>methodName</name><value><string>wp.getComment</string></value></member><member><name>params</name><value><array><data><value><string>admin</string></value><value><string>pass4</string></value></data></array></value></member></struct></value><value><struct><member><name>methodName</name><value><string>wp.getComment</string></value></member><member><name>params</name><value><array><data><value><string>admin</string></value><value><string>pass5</string></value></data></array></value></member></struct></value></data></array></value></param></params></methodCall>"
+ },
+ {
+  "name": "xmlrpc-pingback",
+  "method": "POST",
+  "uri": "/xmlrpc.php",
+  "headers": {
+   "Content-Type": "text/xml"
+  },
+  "body": "<?xml version='1.0'?><methodCall><methodName>pingback.ping</methodName></methodCall>"
+ },
+ {
+  "name": "article-multicall",
+  "method": "POST",
+  "uri": "/api/posts",
+  "headers": {
+   "Content-Type": "application/json"
+  },
+  "body": "{\"body\": \"system.multicall getUsersBlogs getUsersBlogs getUsersBlogs\"}"
+ },
+ {
+  "name": "zip-release",
+  "method": "GET",
+  "uri": "/deploykin-agent-1.2.0.zip",
+  "headers": {},
+  "body": ""
+ },
+ {
+  "name": "zip-price",
+  "method": "GET",
+  "uri": "/price.zip",
+  "headers": {},
+  "body": ""
+ },
+ {
+  "name": "zip-storage",
+  "method": "GET",
+  "uri": "/storage/backup/photos-2026.zip",
+  "headers": {},
+  "body": ""
+ },
+ {
+  "name": "log-page",
+  "method": "GET",
+  "uri": "/blog/laravel-log-viewer",
+  "headers": {},
+  "body": ""
+ },
+ {
+  "name": "log-other",
+  "method": "GET",
+  "uri": "/changelog.log",
+  "headers": {},
+  "body": ""
+ },
+ {
+  "name": "website-page",
+  "method": "GET",
+  "uri": "/website-backup",
+  "headers": {},
+  "body": ""
+ },
+ {
+  "name": "html-zip-theme",
+  "method": "GET",
+  "uri": "/themes/html.zip",
+  "headers": {},
+  "body": ""
+ },
+ {
+  "name": "cookie-functions",
+  "method": "GET",
+  "uri": "/",
+  "headers": {
+   "Cookie": "x=() => {}; y=1"
+  },
+  "body": ""
+ },
+ {
+  "name": "js-in-referer",
+  "method": "GET",
+  "uri": "/",
+  "headers": {
+   "Referer": "https://site.example.ru/?cb=function()+{"
+  },
+  "body": ""
  }
 ]

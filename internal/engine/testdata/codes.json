@@ -17,9 +17,35 @@
         ],
         "ban": true
     },
+    "nextjs-middleware": {
+        "ids": [
+            7700060,
+            7700061
+        ],
+        "ban": true
+    },
+    "laravel-ignition": {
+        "ids": [
+            7700062
+        ],
+        "ban": true
+    },
+    "bitrix-vote": {
+        "ids": [
+            7700063,
+            7700064
+        ],
+        "ban": true
+    },
     "php-upload": {
         "ids": [
             7700020
+        ],
+        "ban": false
+    },
+    "uploads-php": {
+        "ids": [
+            7700066
         ],
         "ban": false
     },
@@ -28,6 +54,12 @@
             7700033
         ],
         "ban": false
+    },
+    "shellshock": {
+        "ids": [
+            7700065
+        ],
+        "ban": true
     },
     "sensitive-files": {
         "ids": [
@@ -49,9 +81,18 @@
     },
     "backup-files": {
         "ids": [
-            7710001
+            7710001,
+            7710002,
+            7710003,
+            7710004
         ],
         "ban": false
+    },
+    "xmlrpc-passwords": {
+        "ids": [
+            7700067
+        ],
+        "ban": true
     },
     "sqli": {
         "ids": [
