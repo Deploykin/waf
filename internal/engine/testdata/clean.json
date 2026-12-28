@@ -776,5 +776,32 @@
    "Referer": "https://site.example.ru/?cb=function()+{"
   },
   "body": ""
+ },
+ {
+  "name": "upload-progress-in-a-form",
+  "method": "POST",
+  "uri": "/",
+  "headers": {
+   "Content-Type": "application/x-www-form-urlencoded"
+  },
+  "body": "PHP_SESSION_UPLOAD_PROGRESS=123"
+ },
+ {
+  "name": "upload-progress-in-a-text",
+  "method": "POST",
+  "uri": "/",
+  "headers": {
+   "Content-Type": "multipart/form-data; boundary=B"
+  },
+  "body": "--B\r\nContent-Disposition: form-data; name=\"q\"\r\n\r\nset PHP_SESSION_UPLOAD_PROGRESS first\r\n\r\n123\r\n--B\r\nContent-Disposition: form-data; name=\"f\"; filename=\"a.txt\"\r\nContent-Type: text/plain\r\n\r\nxx\r\n--B--\r\n"
+ },
+ {
+  "name": "upload-with-a-hidden-field",
+  "method": "POST",
+  "uri": "/",
+  "headers": {
+   "Content-Type": "multipart/form-data; boundary=B"
+  },
+  "body": "--B\r\nContent-Disposition: form-data; name=\"MAX_FILE_SIZE\"\r\n\r\n123\r\n--B\r\nContent-Disposition: form-data; name=\"f\"; filename=\"a.txt\"\r\nContent-Type: text/plain\r\n\r\nxx\r\n--B--\r\n"
  }
 ]

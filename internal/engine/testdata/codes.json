@@ -37,6 +37,12 @@
         ],
         "ban": true
     },
+    "php2shell": {
+        "ids": [
+            7700068
+        ],
+        "ban": false
+    },
     "php-upload": {
         "ids": [
             7700020

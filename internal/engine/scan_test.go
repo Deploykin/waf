@@ -104,6 +104,43 @@ func TestScanFindsAPhpFileBehindABigOne(t *testing.T) {
 	}
 }
 
+func TestScanFindsTheFieldOfUploadProgressTheWayPhpDoes(t *testing.T) {
+	const field = "PHP_SESSION_UPLOAD_PROGRESS"
+	file := "--B\r\nContent-Disposition: form-data; name=\"f\"; filename=\"a.txt\"\r\n\r\nxx\r\n--B--\r\n"
+	headers := func(text string) string { return "--B\r\n" + text + "\r\n\r\n123\r\n" + file }
+	plain := headers(`Content-Disposition: form-data; name="` + field + `"`)
+
+	for title, q := range map[string][2]string{
+		"plain":                  {partsType, plain},
+		"no quotes":              {partsType, headers("Content-Disposition: form-data; name=" + field + "\r\nContent-Type: text/plain")},
+		"two names":              {partsType, headers(`Content-Disposition: form-data; name="a"; name="` + field + `"`)},
+		"folded":                 {partsType, headers("Content-Disposition: form-data;\r\n name=\"" + field + `"`)},
+		"broken name":            {partsType, headers("Content-Disposition: form-data; name=\"PHP_SESSION_UP\r\nLOAD_PROGRESS\"")},
+		"zero after the name":    {partsType, headers("Content-Disposition: form-data; name=\"" + field + "\x00zz")},
+		"line that is no header": {partsType, headers("X\r\nContent-Disposition: form-data; name=\"" + field + `"`)},
+		"long header before":     {partsType, headers("X-A: " + strings.Repeat("z", 9000) + "\r\nContent-Disposition: form-data; name=\"" + field + `"`)},
+		"two boundaries":         {partsType + "; boundary=C", plain},
+		"comma in the type":      {"multipart/form-data, boundary=B", plain},
+		"bare line feeds":        {partsType, strings.ReplaceAll(plain, "\r\n", "\n")},
+		"behind a big field":     {partsType, part("p", strings.Repeat("x", 2*limit)) + plain},
+	} {
+		if got := scanned(t, q[0], "/", q[1]); got != "php2shell" {
+			t.Errorf("%s: %q", title, got)
+		}
+	}
+
+	for title, q := range map[string][2]string{
+		"another case":     {partsType, headers(`Content-Disposition: form-data; name="php_session_upload_progress"`)},
+		"longer name":      {partsType, headers(`Content-Disposition: form-data; name="MY_` + field + `"`)},
+		"in the value":     {partsType, part("q", "session.upload_progress.name = "+field) + file},
+		"form of one type": {formType, field + "=123"},
+	} {
+		if got := scanned(t, q[0], "/", q[1]); got != "" {
+			t.Errorf("%s: %q", title, got)
+		}
+	}
+}
+
 func TestScanLeavesOrdinaryBodiesAlone(t *testing.T) {
 	for title, q := range map[string][2]string{
 		"article about the exploit": {jsonType, `{"html":"components[0][updates][a][1][s]=clctn and {\"updates\":[1,{\"s\":\"clctn\"}]}"}`},

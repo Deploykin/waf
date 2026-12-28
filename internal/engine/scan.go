@@ -21,7 +21,7 @@ type scan struct {
 type reader interface {
 	read(chunk []byte)
 	end()
-	found() string
+	found() []string
 }
 
 func newScan(r *http.Request) *scan {
@@ -48,9 +48,7 @@ func (s *scan) end() []string {
 	codes := []string{}
 	for _, reader := range s.readers {
 		reader.end()
-		if code := reader.found(); code != "" {
-			codes = append(codes, code)
-		}
+		codes = append(codes, reader.found()...)
 	}
 	return codes
 }
@@ -68,9 +66,7 @@ func Scan(r *http.Request, head []byte) []string {
 		q := &formReader{}
 		q.read([]byte(query))
 		q.end()
-		if code := q.found(); code != "" {
-			codes = append(codes, code)
-		}
+		codes = append(codes, q.found()...)
 	}
 
 	if strings.Contains(strings.ToLower(r.Header.Get("Content-Encoding")), "gzip") {
@@ -300,11 +296,11 @@ func (j *jsonReader) endString() {
 
 func (j *jsonReader) end() {}
 
-func (j *jsonReader) found() string {
+func (j *jsonReader) found() []string {
 	if j.hit {
-		return Livewire
+		return []string{Livewire}
 	}
-	return ""
+	return nil
 }
 
 // path follows a name like components[0][updates][a][1][s] and tells whether it
@@ -404,11 +400,11 @@ func (f *formReader) end() {
 	f.valued, f.percent, f.path, f.word = false, percent{}, path{}, word{}
 }
 
-func (f *formReader) found() string {
+func (f *formReader) found() []string {
 	if f.hit {
-		return Livewire
+		return []string{Livewire}
 	}
-	return ""
+	return nil
 }
 
 const (
@@ -430,9 +426,10 @@ type partsReader struct {
 	dash, cut, cr bool
 	hit, upload   bool
 
-	path    path
-	word    word
-	headers []byte
+	path     path
+	word     word
+	headers  []byte
+	progress progress
 }
 
 func (p *partsReader) read(chunk []byte) {
@@ -465,12 +462,14 @@ func (p *partsReader) add(c byte) {
 	if p.column == 2 && p.dash && c == '-' && p.state != inHeaders {
 		p.end()
 		p.state, p.path, p.word, p.headers = inHeaders, path{}, word{}, p.headers[:0]
+		p.progress.size, p.progress.other = 0, false
 	}
 	p.dash = p.column == 1 && c == '-'
 
 	switch p.state {
 	case inHeaders:
 		p.path.add(c)
+		p.progress.add(c)
 		if len(p.headers) < headersKept {
 			p.headers = append(p.headers, c)
 		}
@@ -480,6 +479,9 @@ func (p *partsReader) add(c byte) {
 }
 
 func (p *partsReader) endLine() {
+	if p.state == inHeaders {
+		p.progress.endLine()
+	}
 	switch {
 	case p.state == inHeaders && p.column == 0:
 		p.state = inValue
@@ -494,14 +496,44 @@ func (p *partsReader) end() {
 	p.hit = p.hit || p.state == inValue && p.path.isTuple() && p.word.isSynth()
 }
 
-func (p *partsReader) found() string {
-	switch {
-	case p.hit:
-		return Livewire
-	case p.upload:
-		return PhpUpload
+func (p *partsReader) found() (codes []string) {
+	if p.hit {
+		codes = append(codes, Livewire)
 	}
-	return ""
+	if p.upload {
+		codes = append(codes, PhpUpload)
+	}
+	if p.progress.hit {
+		codes = append(codes, Php2Shell)
+	}
+	return codes
+}
+
+// progressField is the name PHP looks for, in this very case, to keep the
+// progress of an upload in the session.
+const progressField = "PHP_SESSION_UPLOAD_PROGRESS"
+
+// progress looks for that name as a whole word in the headers of a part.
+type progress struct {
+	size       int
+	other, hit bool
+}
+
+func (p *progress) add(c byte) {
+	switch {
+	case !alphanumeric(c) && c != '_':
+		p.endLine()
+		p.size, p.other = 0, false
+	case p.other || p.size == len(progressField) || progressField[p.size] != c:
+		p.other = true
+	default:
+		p.size++
+	}
+}
+
+// endLine does not end the word: PHP glues a line without a colon to the one before.
+func (p *progress) endLine() {
+	p.hit = p.hit || !p.other && p.size == len(progressField)
 }
 
 // flightReader finds "$1:constructor:constructor", a reference React follows
@@ -571,11 +603,11 @@ func (f *flightReader) check() {
 
 func (f *flightReader) end() {}
 
-func (f *flightReader) found() string {
+func (f *flightReader) found() []string {
 	if f.hit {
-		return ReactFlight
+		return []string{ReactFlight}
 	}
-	return ""
+	return nil
 }
 
 // decoded hands a form on to a reader that knows nothing of %XX.
@@ -594,4 +626,4 @@ func (d *decoded) read(chunk []byte) {
 
 func (d *decoded) end() { d.to.end() }
 
-func (d *decoded) found() string { return d.to.found() }
+func (d *decoded) found() []string { return d.to.found() }

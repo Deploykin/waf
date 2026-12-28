@@ -698,5 +698,35 @@
   },
   "body": "<methodName>system.multicall</methodName><string>wp.getUsersBlogs</string><string>wp.getUsersBlogs</string><string>wp.getUsersBlogs</string>",
   "rule": "xmlrpc-passwords"
+ },
+ {
+  "name": "php2shell",
+  "method": "POST",
+  "uri": "/",
+  "headers": {
+   "Content-Type": "multipart/form-data; boundary=B"
+  },
+  "body": "--B\r\nContent-Disposition: form-data; name=\"PHP_SESSION_UPLOAD_PROGRESS\"\r\n\r\n123\r\n--B\r\nContent-Disposition: form-data; name=\"f\"; filename=\"a.txt\"\r\nContent-Type: text/plain\r\n\r\nxx\r\n--B--\r\n",
+  "rule": "php2shell"
+ },
+ {
+  "name": "php2shell-single-quotes",
+  "method": "POST",
+  "uri": "/",
+  "headers": {
+   "Content-Type": "multipart/form-data; boundary=B"
+  },
+  "body": "--B\r\nContent-Disposition: form-data; name='PHP_SESSION_UPLOAD_PROGRESS'\r\n\r\n123\r\n--B\r\nContent-Disposition: form-data; name=\"f\"; filename=\"a.txt\"\r\nContent-Type: text/plain\r\n\r\nxx\r\n--B--\r\n",
+  "rule": "php2shell"
+ },
+ {
+  "name": "php2shell-with-a-php-file",
+  "method": "POST",
+  "uri": "/",
+  "headers": {
+   "Content-Type": "multipart/form-data; boundary=B"
+  },
+  "body": "--B\r\nContent-Disposition: form-data; name=\"PHP_SESSION_UPLOAD_PROGRESS\"\r\n\r\n123\r\n--B\r\nContent-Disposition: form-data; name=\"f\"; filename=\"a.php\"\r\nContent-Type: text/plain\r\n\r\nxx\r\n--B--\r\n",
+  "rule": "php-upload,php2shell"
  }
 ]

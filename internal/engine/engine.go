@@ -21,6 +21,7 @@ const (
 	Livewire    = "livewire"
 	ReactFlight = "react-flight"
 	PhpUpload   = "php-upload"
+	Php2Shell   = "php2shell"
 )
 
 // nginx gives an answer two seconds; what the rules have not said by now is not waited for.
